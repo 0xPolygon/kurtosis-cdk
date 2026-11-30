@@ -83,10 +83,17 @@ jobs:
 
   links:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # The retries below ride out a throttling spell instead of failing the pull request on it.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        env:
+          # GitHub answers 503 to a burst of unauthenticated requests from one runner IP: the
+          # token lifts the per-token rate limit, and the retries with a lower concurrency ride
+          # out what is left. 429 is already accepted; 503 is not, which failed the job on the
+          # 8 github.com blob links of the docs.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           args: >
             --root-dir "$(pwd)"
@@ -94,6 +101,9 @@ jobs:
             --no-progress
             --exclude-loopback
             --accept '100..=103,200..=299,429'
+            --max-concurrency 4
+            --max-retries 4
+            --retry-wait-time 5
             --exclude-path .kurtosis-test/
             --exclude-path docs/node_modules/
             --exclude file://
