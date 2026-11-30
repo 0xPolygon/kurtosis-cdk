@@ -158,7 +158,7 @@ Environments using [Besu](https://github.com/hyperledger/besu) as the L2 executi
 | aggkit | [0.12.0-rc5](https://github.com/agglayer/aggkit/releases/tag/v0.12.0-rc5) | [0.11.1](https://github.com/agglayer/aggkit/releases/tag/v0.11.1) | ⚡️ ahead |
 | agglayer | [1.0.0](https://github.com/agglayer/agglayer/releases/tag/v1.0.0) | [1.0.0](https://github.com/agglayer/agglayer/releases/tag/v1.0.0) | ✅ up to date |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
-| besu | [26.11.2](https://github.com/hyperledger/besu/releases/tag/26.11.2) | [26.11.2](https://github.com/hyperledger/besu/releases/tag/26.11.2) | ✅ up to date |
+| besu | [26.11.3](https://github.com/hyperledger/besu/releases/tag/26.11.3) | [26.11.3](https://github.com/hyperledger/besu/releases/tag/26.11.3) | ✅ up to date |
 | zkevm-bridge-service | [0.6.4-RC5](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.4-RC5) | [0.6.3](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.3) | ⚡️ ahead |
 
 ## Default Images
@@ -171,7 +171,7 @@ The L1 clients: the devnet does not start without them.
 
 | Component | Deployed version | Latest stable version | Status |
 |-----------|-------------------------------|-----------------------|--------|
-| anvil | [1.10.0](https://github.com/foundry-rs/foundry/releases/tag/v1.10.0) | [1.10.0](https://github.com/foundry-rs/foundry/releases/tag/v1.10.0) | ✅ up to date |
+| anvil | [1.10.1](https://github.com/foundry-rs/foundry/releases/tag/v1.10.1) | [1.10.1](https://github.com/foundry-rs/foundry/releases/tag/v1.10.1) | ✅ up to date |
 | geth | [1.17.10](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.10) | [1.17.10](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.10) | ✅ up to date |
 | lighthouse | [8.3.3](https://github.com/sigp/lighthouse/releases/tag/v8.3.3) | [8.3.3](https://github.com/sigp/lighthouse/releases/tag/v8.3.3) | ✅ up to date |
 | reth | [2.11.0](https://github.com/paradigmxyz/reth/releases/tag/v2.11.0) | [2.11.0](https://github.com/paradigmxyz/reth/releases/tag/v2.11.0) | ✅ up to date |
@@ -187,7 +187,7 @@ Everything else: databases, observability, utility images and the status checker
 | agglayer-dev-ui-aggkit | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | ✅ up to date |
 | agglogger | bf1f8c1 | bf1f8c1 | ✅ up to date |
 | arpeggio | v0.0.1 | N/A | N/A |
-| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [6dd8465](https://github.com/ethpandaops/assertoor/commit/6dd8465) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
+| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [ec8f447](https://github.com/ethpandaops/assertoor/commit/ec8f447) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
 | blutgang | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | ✅ up to date |
 | bridge-hub-api | 2a71905 | 2a71905 | ✅ up to date |
 | bridge-hub-autoclaim | 2a71905 | 2a71905 | ✅ up to date |
@@ -213,7 +213,7 @@ External Kurtosis packages this package depends on. Versions are pinned in the [
 | Package | Pinned version | Latest stable version | Status |
 |---------|----------------|-----------------------|--------|
 | [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | ✅ up to date |
-| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [eb4af7ea4048](https://github.com/ethpandaops/ethereum-package/tree/eb4af7ea40480bf237c0dcda2ec7a8aaef9e4665) | [HEAD (eb4af7ea4048)](https://github.com/ethpandaops/ethereum-package/tree/eb4af7ea40480bf237c0dcda2ec7a8aaef9e4665) | ✅ up to date |
+| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [a438d292270f](https://github.com/ethpandaops/ethereum-package/tree/a438d292270f4086ae9720adf2d287a1e58caa6a) | [HEAD (a438d292270f)](https://github.com/ethpandaops/ethereum-package/tree/a438d292270f4086ae9720adf2d287a1e58caa6a) | ✅ up to date |
 
 ### Additional
 

@@ -149,8 +149,8 @@ DEFAULT_IMAGES = {
     # Anvil >= v1.5.0 is required: agglayer's settlement task calls
     # eth_getTransactionBySenderAndNonce, which older versions answer with
     # "Method not found" and agglayer then panics.
-    "anvil_image": "ghcr.io/foundry-rs/foundry:v1.10.0",
-    "besu_image": "hyperledger/besu:26.11.2",
+    "anvil_image": "ghcr.io/foundry-rs/foundry:v1.10.1",
+    "besu_image": "hyperledger/besu:26.11.3",
     "bridge_hub_api_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-api:2a71905",
     "bridge_hub_consumer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-consumer:2a71905",
     "bridge_hub_autoclaim_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-autoclaim:2a71905",
