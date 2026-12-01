@@ -47,7 +47,7 @@ An example is in [`.github/tests/other/aggoracle-committee-v2/op-reth.yml`](http
 
 ## What is deployed
 
-- **The committee**, in the genesis of the L2 (the `createSovereignGenesis` tool of agglayer-contracts). It is the `globalExitRootUpdater` of the L2 GER manager. Its owner is the sovereign admin, its **proposer** is the account of the AggOracle (`l2_aggoracle_address`: the only one that can inject), and its validators are the ones described below.
+- **The committee**, in the genesis of the L2 (the `createSovereignGenesisAnvil` tool of agglayer-contracts v13, `createSovereignGenesis` on older contracts images). It is the `globalExitRootUpdater` of the L2 GER manager. Its owner is the sovereign admin, its **proposer** is the account of the AggOracle (`l2_aggoracle_address`: the only one that can inject), and its validators are the ones described below.
 - **One service per validator**, `ger-validator<deployment_suffix>-<N>`, with `<N>` in 3 digits (for example `ger-validator-001-001`), with its own configuration and keystore. They are deployed before aggkit. A validator signs a GER only if it is in the `AgglayerGER` contract of L1 and the block that inserted it is canonical and final for its own finality.
 - **aggkit** with `Mode = "committee"`. The URL of every validator is registered in the committee, so aggkit reads it from the contract. There is a single AggOracle for the chain, unlike the v1, that needs one for every member.
 

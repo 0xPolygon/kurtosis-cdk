@@ -1361,21 +1361,34 @@ create_predeployed_op_genesis() {
     ' "$input_dir"/create-genesis-sovereign-params.json > "$input_dir"/create-genesis-sovereign-params.json.tmp
     mv "$input_dir"/create-genesis-sovereign-params.json.tmp "$input_dir"/create-genesis-sovereign-params.json
 
+    # Sovereign genesis tool. agglayer-contracts v13 (SC v13) creates it on a local anvil node with real
+    # transactions (tools/createSovereignGenesisAnvil, no zkevm-commonjs); older contracts images only ship
+    # tools/createSovereignGenesis. Both read the same params and genesis base files and write the same outputs.
+    if [[ -d "$contracts_dir"/tools/createSovereignGenesisAnvil ]]; then
+        genesis_tool_dir="$contracts_dir"/tools/createSovereignGenesisAnvil
+        genesis_tool_script=./tools/createSovereignGenesisAnvil/create-sovereign-genesis-anvil.ts
+    else
+        genesis_tool_dir="$contracts_dir"/tools/createSovereignGenesis
+        genesis_tool_script=./tools/createSovereignGenesis/create-sovereign-genesis.ts
+    fi
+    _echo_ts "Creating the sovereign genesis with $genesis_tool_script"
+
     # Required files to run the script
-    cp "$input_dir"/create-genesis-sovereign-params.json "$contracts_dir"/tools/createSovereignGenesis/create-genesis-sovereign-params.json
+    cp "$input_dir"/create-genesis-sovereign-params.json "$genesis_tool_dir"/create-genesis-sovereign-params.json
     # 2025-04-03 it's not clear which of these should be used at this point
     # cp /opt/contract-deploy/sovereign-genesis.json "$contracts_dir"/tools/createSovereignGenesis/genesis-base.json
+    # The genesis base is read from tools/createSovereignGenesis by both tools
     cp "$contracts_dir"/deployment/v2/genesis.json "$contracts_dir"/tools/createSovereignGenesis/genesis-base.json
 
     # Remove all existing output files if they exist
-    find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'genesis-rollupID*' -exec rm {} +
-    find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'output-rollupID*' -exec rm {} +
+    find "$genesis_tool_dir"/ -maxdepth 1 -type f -name 'genesis-rollupID*' -exec rm {} +
+    find "$genesis_tool_dir"/ -maxdepth 1 -type f -name 'output-rollupID*' -exec rm {} +
 
     # Run the script
-    npx hardhat run ./tools/createSovereignGenesis/create-sovereign-genesis.ts --network localhost
+    npx hardhat run "$genesis_tool_script" --network localhost
 
     # Save the genesis file
-    genesis_file=$(find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'genesis-rollupID*' 2>/dev/null | head -n 1)
+    genesis_file=$(find "$genesis_tool_dir"/ -maxdepth 1 -type f -name 'genesis-rollupID*' 2>/dev/null | head -n 1)
     if [[ -f "$genesis_file" ]]; then
         cp "$genesis_file" "${output_dir}/sovereign-predeployed-genesis.json"
         echo "Predeployed Genesis file saved: ${output_dir}/sovereign-predeployed-genesis.json"
@@ -1385,7 +1398,7 @@ create_predeployed_op_genesis() {
     fi
 
     # Save tool output file
-    output_file=$(find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'output-rollupID*' 2>/dev/null | head -n 1)
+    output_file=$(find "$genesis_tool_dir"/ -maxdepth 1 -type f -name 'output-rollupID*' 2>/dev/null | head -n 1)
     if [[ -f "$output_file" ]]; then
         cp "$output_file" "${output_dir}/create-sovereign-genesis-output.json"
         echo "Output saved: ${output_dir}/create-sovereign-genesis-output.json"
