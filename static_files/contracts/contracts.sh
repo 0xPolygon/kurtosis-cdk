@@ -74,6 +74,10 @@ _patch_keyless_deployer_gas_limit() {
 # hardcoded 10.5M override. The gas limit is not part of the create2 address.
 _patch_bridge_implementation_gas_limit() {
     deploy_script="$contracts_dir/deployment/v2/3_deployContracts.ts"
+    # SC v13 images already raise it to 60M, capped at the block gas limit.
+    if grep -q 'overrideGasLimit = blockGasLimit < 60000000n' "$deploy_script"; then
+        return
+    fi
     sed -i 's/const overrideGasLimit = 10500000n;/const overrideGasLimit = 60000000n;/' "$deploy_script"
     if ! grep -q 'const overrideGasLimit = 60000000n;' "$deploy_script"; then
         _echo_ts "Failed to patch the bridge implementation gas limit in $deploy_script"
