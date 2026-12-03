@@ -26,8 +26,8 @@ Fork epochs are the ethereum-package `minimal` preset defaults, overridden in [`
 
 Checked against:
 
-- [ethereum-package a438d292270f](https://github.com/ethpandaops/ethereum-package/blob/a438d292270f4086ae9720adf2d287a1e58caa6a/src/package_io/input_parser.star)
-- [geth v1.17.10](https://github.com/ethereum/go-ethereum/blob/v1.17.10/params/config.go)
+- [ethereum-package ce0b87030c81](https://github.com/ethpandaops/ethereum-package/blob/ce0b87030c810fbeecd44202dfee357f858d24ff/src/package_io/input_parser.star)
+- [geth v1.17.11](https://github.com/ethereum/go-ethereum/blob/v1.17.11/params/config.go)
 - [lighthouse v8.3.3](https://github.com/sigp/lighthouse/blob/v8.3.3/common/eth2_network_config/built_in_network_configs/mainnet/config.yaml)
 
 Not enabled on devnet and not scheduled on testnet or mainnet: `heze`, `bpo_3`, `bpo_4`, `bpo_5`.
@@ -52,5 +52,5 @@ The OP Mainnet column is the first block at the activation time listed in the [s
 Checked against:
 
 - [optimism-package v2.1.2](https://github.com/agglayer/optimism-package/blob/v2.1.2/src/l2/input_parser.star)
-- [op-node v1.21.0](https://github.com/ethereum-optimism/optimism/blob/op-node/v1.21.0/op-core/forks/forks.go)
+- [op-node v1.22.0](https://github.com/ethereum-optimism/optimism/blob/op-node/v1.22.0/op-core/forks/forks.go)
 - [superchain-registry main](https://github.com/ethereum-optimism/superchain-registry/blob/main/superchain/configs/mainnet/superchain.toml)

@@ -14,7 +14,7 @@ description: |
 # pinned inline in a `.star` file, or if an entry here is missing a version.
 replace:
   github.com/agglayer/optimism-package: github.com/agglayer/optimism-package@v2.1.2  # 2026-11-26
-  github.com/ethpandaops/ethereum-package: github.com/ethpandaops/ethereum-package@a438d292270f4086ae9720adf2d287a1e58caa6a  # 2026-11-27, ahead of v6.1.0
+  github.com/ethpandaops/ethereum-package: github.com/ethpandaops/ethereum-package@ce0b87030c810fbeecd44202dfee357f858d24ff  # 2026-11-30, ahead of v6.1.0
   github.com/kurtosis-tech/prometheus-package: github.com/kurtosis-tech/prometheus-package@f3402ebad8cffe98eef990e41ca863f7e8746c21  # 2026-06-24
   github.com/kurtosis-tech/grafana-package: github.com/kurtosis-tech/grafana-package@c8ff0b52d25deb0bc4ec95971dcf25b2fca11287  # 2025-03-31
   github.com/xavier-romero/kurtosis-blockscout: github.com/xavier-romero/kurtosis-blockscout@9de7765a6c98c8c357f747ff953fdbc0e39ebc3d  # 2025-01-29
