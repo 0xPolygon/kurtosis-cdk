@@ -74,6 +74,8 @@ def _default_chain(
             "proposer_params": _sort_dict_by_values(
                 {
                     "image": constants.DEFAULT_IMAGES.get("op_proposer_image"),
+                    # op-deployer v0.10.x deploys SUPER_PERMISSIONED as the respected game.
+                    "game_type": 5,
                     "extra_params": (
                         ["--log.format=json"]
                         if log_format == constants.LOG_FORMAT.json
@@ -163,9 +165,7 @@ def parse_args(plan, args, op_args):
     op_args = dict(op_args)  # create a mutable copy
     for k, v in (default_op_args | DEFAULT_NON_NATIVE_ARGS).items():
         if k in op_args:
-            if k == "chains":
-                op_args[k] = _parse_chains(op_args[k], log_format, op_node_image)
-            elif type(v) == type({}):
+            if k != "chains" and type(v) == type({}):
                 # Apply defaults
                 for kk, vv in v.items():
                     op_args[k].setdefault(kk, vv)
@@ -173,6 +173,7 @@ def parse_args(plan, args, op_args):
         else:
             op_args[k] = v
 
+    op_args["chains"] = _parse_chains(op_args["chains"], log_format, op_node_image)
     sorted_op_args = _sort_dict_by_values(op_args)
 
     # Extract meta fields
@@ -200,7 +201,9 @@ def _parse_chains(
     default_op_chain = _default_chain(log_format, op_node_image)
 
     if len(chains.keys()) == 0:
-        return {"001": default_op_chain}
+        chain = {"001": default_op_chain}
+        _configure_superroot_proposer("001", chain["001"])
+        return chain
 
     chains_with_defaults = {}
     for k, v in chains.items():
@@ -216,12 +219,61 @@ def _parse_chains(
                     c[kk] = _sort_dict_by_values(c[kk])
             else:
                 c[kk] = vv
+        _configure_superroot_proposer(k, c)
         chains_with_defaults[k] = c
 
     sorted_chains = {
         k: _sort_dict_by_values(v) for k, v in chains_with_defaults.items()
     }
     return sorted_chains
+
+
+def _configure_superroot_proposer(chain_name, chain):
+    proposer_params = dict(chain["proposer_params"])
+    chain["proposer_params"] = proposer_params
+    if (
+        not proposer_params.get("enabled", True)
+        or proposer_params.get("game_type") != 5
+    ):
+        return
+
+    extra_params = list(proposer_params["extra_params"])
+    proposer_params["extra_params"] = extra_params
+    # optimism-package always appends --rollup-rpc before extra_params. op-proposer
+    # v1.18 requires exactly one source for SUPER_PERMISSIONED proposals.
+    extra_params.append("--rollup-rpc=")
+    if any([param.startswith("--superroot-rpcs=") for param in extra_params]):
+        return
+
+    participants = chain["participants"]
+    implicit_mode = not any(
+        [participant.get("sequencer") != None for participant in participants.values()]
+    )
+    sequencer_names = [
+        name
+        for name, participant in participants.items()
+        if participant.get("sequencer") == True or participant.get("sequencer") == name
+    ]
+    if len(sequencer_names) == 0 and implicit_mode:
+        # optimism-package selects the first participant only when sequencer
+        # configuration is fully implicit.
+        sequencer_names = [participants.keys()[0]]
+
+    superroot_rpcs = []
+    for index, participant_name in enumerate(participants.keys()):
+        if participant_name not in sequencer_names:
+            continue
+        participant = participants[participant_name]
+        # optimism-package assigns op-cl service names in participant order.
+        superroot_rpcs.append(
+            "http://op-cl-{0}-{1}-{2}-{3}:8547".format(
+                index + 1,
+                participant["cl"]["type"],
+                participant["el"]["type"],
+                chain_name,
+            )
+        )
+    extra_params.append("--superroot-rpcs=" + ",".join(superroot_rpcs))
 
 
 def _parse_participants(

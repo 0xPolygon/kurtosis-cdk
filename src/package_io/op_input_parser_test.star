@@ -53,12 +53,71 @@ def test_parse_args_with_empty_args(plan):
         proposer_params.get("image"),
         constants.DEFAULT_IMAGES.get("op_proposer_image"),
     )
+    expect.eq(proposer_params.get("game_type"), 5)
+    expect.eq(
+        proposer_params.get("extra_params"),
+        [
+            "--rollup-rpc=",
+            "--superroot-rpcs=http://op-cl-1-op-node-op-reth-001:8547",
+        ],
+    )
 
     observability = optimism_package.get("observability")
     expect.eq(observability.get("enabled"), False)
 
     # Check meta (non-native) fields
     expect.eq(result.get("predeployed_contracts"), True)
+
+
+def test_parse_args_without_chains_configures_superroot_proposer(plan):
+    user_args = {
+        "deployment_suffix": "-001",
+        "l2_chain_id": 2151908,
+        "l1_seconds_per_slot": 2,
+    }
+    result = op_input_parser.parse_args(
+        plan, user_args, {"observability": {"enabled": True}}
+    )
+    proposer_params = (
+        result.get("optimism_package").get("chains").get("001").get("proposer_params")
+    )
+    expect.eq(proposer_params.get("game_type"), 5)
+    expect.eq(
+        proposer_params.get("extra_params"),
+        [
+            "--rollup-rpc=",
+            "--superroot-rpcs=http://op-cl-1-op-node-op-reth-001:8547",
+        ],
+    )
+
+
+def test_parse_args_with_self_named_sequencer(plan):
+    user_args = {
+        "deployment_suffix": "-001",
+        "l2_chain_id": 2151908,
+        "l1_seconds_per_slot": 2,
+    }
+    user_op_args = {
+        "chains": {
+            "001": {
+                "participants": {
+                    "rpc1": {"sequencer": "sequencer1"},
+                    "sequencer1": {"sequencer": "sequencer1"},
+                },
+            },
+        },
+    }
+    result = op_input_parser.parse_args(plan, user_args, user_op_args)
+    proposer_params = (
+        result.get("optimism_package").get("chains").get("001").get("proposer_params")
+    )
+    expect.eq(
+        proposer_params.get("extra_params"),
+        [
+            "--rollup-rpc=",
+            "--superroot-rpcs=http://op-cl-2-op-node-op-reth-001:8547",
+        ],
+    )
 
 
 def test_parse_args_with_user_overrides(plan):
@@ -207,7 +266,15 @@ def test_parse_args_with_user_overrides(plan):
 
     ## Chain 4: Empty config, all defaults
     chain4 = chains.get("004")
-    expect.eq(chain4, op_input_parser._default_chain())
+    expected_chain4 = op_input_parser._default_chain()
+    expected_chain4["proposer_params"] = expected_chain4["proposer_params"] | {
+        "extra_params": expected_chain4["proposer_params"]["extra_params"]
+        + [
+            "--rollup-rpc=",
+            "--superroot-rpcs=http://op-cl-1-op-node-op-reth-004:8547",
+        ]
+    }
+    expect.eq(chain4, expected_chain4)
 
     # Check op_contract_deployer_params defaults
     op_contract_deployer_params = optimism_package.get("op_contract_deployer_params")
@@ -304,7 +371,15 @@ def test_parse_chains_with_empty_chains(plan):
     # Should return default chain when empty dict is provided
     result = op_input_parser._parse_chains({})
     expect.eq(len(result.keys()), 1)
-    expect.eq(result.get("001"), op_input_parser._default_chain())
+    expected_chain = op_input_parser._default_chain()
+    expected_chain["proposer_params"] = expected_chain["proposer_params"] | {
+        "extra_params": expected_chain["proposer_params"]["extra_params"]
+        + [
+            "--rollup-rpc=",
+            "--superroot-rpcs=http://op-cl-1-op-node-op-reth-001:8547",
+        ]
+    }
+    expect.eq(result.get("001"), expected_chain)
 
 
 def test_parse_chains_with_partial_config(plan):
