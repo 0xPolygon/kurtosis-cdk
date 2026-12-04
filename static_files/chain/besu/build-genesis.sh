@@ -2,7 +2,8 @@
 # Assembles the Besu QBFT genesis for the sovereign L2 and writes the validator node key.
 #
 # The sovereign bridge/GER contracts are injected the same way as on the op-reth stack: the
-# agglayer-contracts createSovereignGenesis tool emits a geth-format genesis, create_op_allocs.py
+# agglayer-contracts sovereign genesis (deployment/v2/5_createSovereignGenesis.ts on v13, createSovereignGenesis
+# before) emits a geth-format genesis, create_op_allocs.py
 # normalises it into a plain account map, and that map becomes the "alloc" section here.
 set -euo pipefail
 
