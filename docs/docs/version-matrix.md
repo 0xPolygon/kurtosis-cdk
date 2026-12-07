@@ -212,7 +212,7 @@ External Kurtosis packages this package depends on. Versions are pinned in the [
 
 | Package | Pinned version | Latest stable version | Status |
 |---------|----------------|-----------------------|--------|
-| [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | ✅ up to date |
+| [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.3](https://github.com/agglayer/optimism-package/releases/tag/v2.1.3) | [v2.1.3](https://github.com/agglayer/optimism-package/releases/tag/v2.1.3) | ✅ up to date |
 | [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [77cbfbb3f2c6](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | [HEAD (77cbfbb3f2c6)](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | ✅ up to date |
 
 ### Additional
