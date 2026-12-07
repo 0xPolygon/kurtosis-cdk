@@ -187,7 +187,7 @@ Everything else: databases, observability, utility images and the status checker
 | agglayer-dev-ui-aggkit | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | ✅ up to date |
 | agglogger | bf1f8c1 | bf1f8c1 | ✅ up to date |
 | arpeggio | v0.0.1 | N/A | N/A |
-| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [ec8f447](https://github.com/ethpandaops/assertoor/commit/ec8f447) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
+| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [00a5d63](https://github.com/ethpandaops/assertoor/commit/00a5d63) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
 | blutgang | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | ✅ up to date |
 | bridge-hub-api | 2a71905 | 2a71905 | ✅ up to date |
 | bridge-hub-autoclaim | 2a71905 | 2a71905 | ✅ up to date |
@@ -213,7 +213,7 @@ External Kurtosis packages this package depends on. Versions are pinned in the [
 | Package | Pinned version | Latest stable version | Status |
 |---------|----------------|-----------------------|--------|
 | [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | ✅ up to date |
-| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [ce0b87030c81](https://github.com/ethpandaops/ethereum-package/tree/ce0b87030c810fbeecd44202dfee357f858d24ff) | [HEAD (ce0b87030c81)](https://github.com/ethpandaops/ethereum-package/tree/ce0b87030c810fbeecd44202dfee357f858d24ff) | ✅ up to date |
+| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [77cbfbb3f2c6](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | [HEAD (77cbfbb3f2c6)](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | ✅ up to date |
 
 ### Additional
 

@@ -14,6 +14,7 @@ Fork epochs are the ethereum-package `minimal` preset defaults, overridden in [`
 
 | CL fork | EL fork | Devnet status | Devnet epoch | Sepolia epoch | Mainnet epoch |
 |------|---------|---------------|--------------|---------------|---------------|
+| eip8483 | — | ⏳ not supported yet | — | — | — |
 | gloas | amsterdam | ✅ enabled | 0 | [353024](https://beaconscan.com/sepolia/epoch/353024) | — |
 | bpo_2 | bpo2 | ✅ enabled | 0 | [275712](https://beaconscan.com/sepolia/epoch/275712) | [419072](https://beaconscan.com/epoch/419072) |
 | bpo_1 | bpo1 | ✅ enabled | 0 | [274176](https://beaconscan.com/sepolia/epoch/274176) | [412672](https://beaconscan.com/epoch/412672) |
@@ -26,7 +27,7 @@ Fork epochs are the ethereum-package `minimal` preset defaults, overridden in [`
 
 Checked against:
 
-- [ethereum-package ce0b87030c81](https://github.com/ethpandaops/ethereum-package/blob/ce0b87030c810fbeecd44202dfee357f858d24ff/src/package_io/input_parser.star)
+- [ethereum-package 77cbfbb3f2c6](https://github.com/ethpandaops/ethereum-package/blob/77cbfbb3f2c6ea7642ef612b087f18673a956d68/src/package_io/input_parser.star)
 - [geth v1.17.11](https://github.com/ethereum/go-ethereum/blob/v1.17.11/params/config.go)
 - [lighthouse v8.3.3](https://github.com/sigp/lighthouse/blob/v8.3.3/common/eth2_network_config/built_in_network_configs/mainnet/config.yaml)
 
