@@ -47,7 +47,7 @@ Environments using [op-reth](https://github.com/ethereum-optimism/optimism/tree/
 | agglayer | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | ✅ up to date |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
 | op-batcher | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | ✅ up to date |
-| op-deployer | [0.10.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.1) | [0.10.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.1) | ✅ up to date |
+| op-deployer | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | ✅ up to date |
 | op-node | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | ✅ up to date |
 | op-proposer | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | ✅ up to date |
 | op-reth | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | ✅ up to date |
@@ -63,7 +63,7 @@ Environments using [op-reth](https://github.com/ethereum-optimism/optimism/tree/
 | agglayer | [0.6.0](https://github.com/agglayer/agglayer/releases/tag/v0.6.0) | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | 📌 pinned — aggkit 0.5.4 signs V2/V3 certs, rejected by agglayer 0.6.1+. |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
 | op-batcher | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | ✅ up to date |
-| op-deployer | [0.10.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.1) | [0.10.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.1) | ✅ up to date |
+| op-deployer | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | ✅ up to date |
 | op-node | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | ✅ up to date |
 | op-proposer | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | ✅ up to date |
 | op-reth | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | ✅ up to date |
@@ -80,7 +80,7 @@ Environments using [op-reth](https://github.com/ethereum-optimism/optimism/tree/
 | agglayer | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | ✅ up to date |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
 | op-batcher | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | ✅ up to date |
-| op-deployer | [0.10.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.1) | [0.10.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.1) | ✅ up to date |
+| op-deployer | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | ✅ up to date |
 | op-node | [1.19.5](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.19.5) | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | 📌 pinned — op-succinct 3.10.x cannot read op-node 1.19.6+ (dropped cross_unsafe_l2). |
 | op-reth | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | ✅ up to date |
 | op-succinct-proposer | [3.10.0-agglayer](https://github.com/agglayer/op-succinct/releases/tag/v3.10.0-agglayer) | [3.13.0-agglayer](https://github.com/agglayer/op-succinct/releases/tag/v3.13.0-agglayer) | 📌 pinned — Only supports op-succinct 3.10.x so far. |
@@ -187,7 +187,7 @@ Everything else: databases, observability, utility images and the status checker
 | agglayer-dev-ui-aggkit | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | ✅ up to date |
 | agglogger | bf1f8c1 | bf1f8c1 | ✅ up to date |
 | arpeggio | v0.0.1 | N/A | N/A |
-| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [ec8f447](https://github.com/ethpandaops/assertoor/commit/ec8f447) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
+| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [00a5d63](https://github.com/ethpandaops/assertoor/commit/00a5d63) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
 | blutgang | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | ✅ up to date |
 | bridge-hub-api | 2a71905 | 2a71905 | ✅ up to date |
 | bridge-hub-autoclaim | 2a71905 | 2a71905 | ✅ up to date |
@@ -212,8 +212,8 @@ External Kurtosis packages this package depends on. Versions are pinned in the [
 
 | Package | Pinned version | Latest stable version | Status |
 |---------|----------------|-----------------------|--------|
-| [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | [v2.1.2](https://github.com/agglayer/optimism-package/releases/tag/v2.1.2) | ✅ up to date |
-| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [ce0b87030c81](https://github.com/ethpandaops/ethereum-package/tree/ce0b87030c810fbeecd44202dfee357f858d24ff) | [HEAD (ce0b87030c81)](https://github.com/ethpandaops/ethereum-package/tree/ce0b87030c810fbeecd44202dfee357f858d24ff) | ✅ up to date |
+| [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.3](https://github.com/agglayer/optimism-package/releases/tag/v2.1.3) | [v2.1.3](https://github.com/agglayer/optimism-package/releases/tag/v2.1.3) | ✅ up to date |
+| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [77cbfbb3f2c6](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | [HEAD (77cbfbb3f2c6)](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | ✅ up to date |
 
 ### Additional
 
