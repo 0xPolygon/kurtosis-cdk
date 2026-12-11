@@ -96,7 +96,8 @@ def source(name: str, repo: str, ref: str, path: str) -> Dict[str, str]:
 
 def image_tag(constants: str, key: str) -> str:
     """The tag of an image in a constants.star images dict."""
-    match = re.search(rf'"{key}":\s*"[^"]*:([^":]+)"', constants)
+    # A digest (`img:v1.2.3@sha256:...`) is not part of the tag.
+    match = re.search(rf'"{key}":\s*"[^"@]*:([^"@:]+)(?:@[^"]*)?"', constants)
     if not match:
         raise ValueError(f"No tagged image {key} in constants.star")
     return match.group(1)
