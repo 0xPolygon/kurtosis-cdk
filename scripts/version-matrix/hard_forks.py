@@ -152,6 +152,10 @@ def l1_forks(overrides: str, ethereum_package: Tuple[str, str],
     forks = []
     for knob, default in knobs:
         name = knob.removesuffix("_epoch").removesuffix("_fork")
+        # EIP feature forks (eip8483) are devnet-only experiments that no public
+        # network schedules, not named forks.
+        if re.fullmatch(r"eip\d+", name):
+            continue
         bpo = re.fullmatch(r"bpo_(\d+)", name)
         if bpo:
             index = int(bpo.group(1))
