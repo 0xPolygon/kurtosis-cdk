@@ -96,7 +96,8 @@ def source(name: str, repo: str, ref: str, path: str) -> Dict[str, str]:
 
 def image_tag(constants: str, key: str) -> str:
     """The tag of an image in a constants.star images dict."""
-    match = re.search(rf'"{key}":\s*"[^"]*:([^":]+)"', constants)
+    # A digest (`img:v1.2.3@sha256:...`) is not part of the tag.
+    match = re.search(rf'"{key}":\s*"[^"@]*:([^"@:]+)(?:@[^"]*)?"', constants)
     if not match:
         raise ValueError(f"No tagged image {key} in constants.star")
     return match.group(1)
@@ -152,6 +153,10 @@ def l1_forks(overrides: str, ethereum_package: Tuple[str, str],
     forks = []
     for knob, default in knobs:
         name = knob.removesuffix("_epoch").removesuffix("_fork")
+        # EIP feature forks (eip8483) are devnet-only experiments that no public
+        # network schedules, not named forks.
+        if re.fullmatch(r"eip\d+", name):
+            continue
         bpo = re.fullmatch(r"bpo_(\d+)", name)
         if bpo:
             index = int(bpo.group(1))

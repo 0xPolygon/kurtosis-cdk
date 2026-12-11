@@ -14,7 +14,6 @@ Fork epochs are the ethereum-package `minimal` preset defaults, overridden in [`
 
 | CL fork | EL fork | Devnet status | Devnet epoch | Sepolia epoch | Mainnet epoch |
 |------|---------|---------------|--------------|---------------|---------------|
-| eip8483 | — | ⏳ not supported yet | — | — | — |
 | gloas | amsterdam | ✅ enabled | 0 | [353024](https://beaconscan.com/sepolia/epoch/353024) | — |
 | bpo_2 | bpo2 | ✅ enabled | 0 | [275712](https://beaconscan.com/sepolia/epoch/275712) | [419072](https://beaconscan.com/epoch/419072) |
 | bpo_1 | bpo1 | ✅ enabled | 0 | [274176](https://beaconscan.com/sepolia/epoch/274176) | [412672](https://beaconscan.com/epoch/412672) |
@@ -52,6 +51,6 @@ The OP Mainnet column is the first block at the activation time listed in the [s
 
 Checked against:
 
-- [optimism-package v2.1.2](https://github.com/agglayer/optimism-package/blob/v2.1.2/src/l2/input_parser.star)
+- [optimism-package v2.1.3](https://github.com/agglayer/optimism-package/blob/v2.1.3/src/l2/input_parser.star)
 - [op-node v1.22.0](https://github.com/ethereum-optimism/optimism/blob/op-node/v1.22.0/op-core/forks/forks.go)
 - [superchain-registry main](https://github.com/ethereum-optimism/superchain-registry/blob/main/superchain/configs/mainnet/superchain.toml)

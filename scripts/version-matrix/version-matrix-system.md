@@ -17,12 +17,12 @@ The version matrix system automates the process of tracking component versions a
 ### Components
 
 1. **Version Extraction** (`scripts/version-matrix/extract-versions.py`)
-   - Parses `input_parser.star` for default component versions
+   - Parses `DEFAULT_IMAGES` in `src/package_io/constants.star` for default component versions
    - Scans `.github/tests/` for test environment configurations
    - Parses the `replace` block in `kurtosis.yml` for external Kurtosis package pins
    - Reads the L1 and OP Stack hard fork schedules (`hard_forks.py`)
    - Fetches latest release information from GitHub APIs
-   - Generates machine-readable version data (`version-matrix.json`)
+   - Generates machine-readable version data (`matrix.json`)
 
 2. **Markdown Generation** (`scripts/version-matrix/generate-markdown.py`)
    - Creates human-readable version matrix documentation
@@ -30,18 +30,17 @@ The version matrix system automates the process of tracking component versions a
    - Groups test environments by architecture type
    - Provides comprehensive component details
 
-3. **CI Automation** (`.github/workflows/version-matrix-update.yml`)
-   - Runs daily to check for updates
-   - Automatically commits changes when detected
-   - Provides detailed summary reports
-   - Can be triggered manually
+3. **CI Automation** (`.github/workflows/version-matrix.yml`)
+   - Calls the shared `0xPolygon/kurtosis-workflows` version-matrix workflow
+   - Runs every Monday and can be triggered manually
+   - Regenerates the pages and, when they differ from the committed ones, opens a bump PR
 
 ### Data Flow
 
 ```
-input_parser.star ──┐
+constants.star ─────┐
                     │
-.github/tests/ ─────┼─► extract-versions.py ──► version-matrix.json ──► generate-markdown.py ──► VERSION_MATRIX.md
+.github/tests/ ─────┼─► extract-versions.py ──► matrix.json ──► generate-markdown.py ──► docs/docs/*.md
                     │
 kurtosis.yml ───────┤
                     │
@@ -70,10 +69,12 @@ python3 scripts/version-matrix/generate-markdown.py
 
 The system is automatically integrated with GitHub Actions:
 
-- **Daily updates** at 2 AM UTC
-- **Triggered by changes** to version-related files
-- **Manual triggers** available through GitHub UI
-- **Pull request creation** for non-main branches
+- **Weekly check** every Monday at 04:00 UTC, plus manual runs
+- **Drift detection**: the committed pages are regenerated, and any diff means an upstream release moved
+- **Bump PR**: Claude bumps the drifted pins and opens or refreshes one PR; merging stays manual
+
+Only commit page changes that come from the repo itself (a pin, a script fix). Committing
+upstream drift by hand hides it from the check.
 
 ## Version Status System
 
@@ -124,7 +125,21 @@ helper services, declared either in `DEFAULT_IMAGES` or as `*_IMAGE` constants i
 each one is tracked: the latest GitHub release of its repository (mind the tag
 prefix), the last tag uploaded to Artifact Registry for images tagged with commit
 shas, or nothing when there is no upstream signal (databases, an image tagged
-`v4fixed`). A new image that is in neither `EXTRA_IMAGES` nor `SKIPPED_IMAGES`
+`v4fixed`).
+
+The latest version of an OP Stack component is the highest stable
+`<component>/vX.Y.Z` tag of the monorepo, not its GitHub releases: a tag can
+land days before its release, or never get one. Repositories without releases
+(`zkevm-prover`, `zkevm-bridge-service`...) use their highest stable tag too, since
+the tags API is not ordered by version. Prereleases (`-rc`, `-beta`, `-pr.N`,
+`-dev-test.N`...) never count as latest, and OP Stack tags must be a bare
+`X.Y.Z` (the monorepo has one-off tags such as `op-node/v1.13.3-synctest.0`).
+
+A GitHub API or registry error fails the run, except a 404 or 422 that means
+a release or ref does not exist. Rendered as `N/A` or "behind", a rate limit
+would change the page and set off a bump PR.
+
+A new image that is in neither `EXTRA_IMAGES` nor `SKIPPED_IMAGES`
 makes the extractor print a warning, so it cannot be left out silently.
 
 ## External Kurtosis Packages
@@ -204,6 +219,7 @@ An OP Stack fork left unset is omitted from the op-deployer intent, so it is not
 scheduled at genesis: set its `*_time_offset` to enable it. The OP Mainnet column
 links the block of each activation, computed from the superchain registry (`main`) timestamps. Fork rows never use 🚨, so the bump
 workflow leaves them alone: enabling a fork is a decision, not a version bump.
-The L1 code is shared with kurtosis-pos's copy of `hard_forks.py`: keep both in
-sync. A new L1 fork needs its EL name in `L1_EL_FORKS`, or its geth column reads
-`—`.
+The L1 code is shared with the kurtosis-pos and optimism-package copies of
+`hard_forks.py`: keep them in sync. A new L1 fork needs its EL name in
+`L1_EL_FORKS`, or its geth column reads `—`. EIP feature forks (`eip8483_fork_epoch`)
+are devnet-only experiments and are left out.
