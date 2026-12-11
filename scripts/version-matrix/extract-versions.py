@@ -565,7 +565,7 @@ class VersionMatrixExtractor:
             # Monorepos tag each component as `<component>/vX.Y.Z`, and the tag can
             # land well before its GitHub release (op-deployer/v0.10.2 has none).
             if component in ['op-batcher', 'op-deployer', 'op-node', 'op-proposer', 'op-reth']:
-                return self._get_highest_stable_tag(repo, f"{component}/v")
+                return self._get_highest_stable_tag(repo, f"{component}/v", strict=True)
 
             # These components don't have any release, thus we rely on tags
             if component in [
@@ -583,7 +583,7 @@ class VersionMatrixExtractor:
                 tag = release_data['tag_name']
                 # Some repos mark a prerelease as their latest release.
                 if self._is_prerelease(tag):
-                    return self._get_highest_stable_tag(repo, "")
+                    return self._get_highest_stable_tag(repo, "", strict=True)
                 version = re.sub(r'^v?', '', tag)
                 return version
             else:
@@ -595,9 +595,12 @@ class VersionMatrixExtractor:
             return None
 
     def _get_highest_stable_tag(self, repo: str, tag_prefix: str,
-                                skip_prefix: Optional[str] = None) -> Optional[str]:
+                                skip_prefix: Optional[str] = None,
+                                strict: bool = False) -> Optional[str]:
         """Highest stable `<tag_prefix>[v]X.Y.Z[-suffix]` tag of a repo, without
-        its prefix. The tags API is not ordered by version, so take the max."""
+        its prefix. The tags API is not ordered by version, so take the max.
+        With strict, only a bare X.Y.Z counts: the optimism monorepo has one-off
+        tags (op-node/v1.13.3-synctest.0) that no prerelease list keeps up with."""
         url = f"https://api.github.com/repos/{repo}/git/matching-refs/tags/{tag_prefix}"
         status_code, refs = self._get_json(url)
         if status_code != 200:
@@ -610,7 +613,7 @@ class VersionMatrixExtractor:
                 continue
             version = tag[len(tag_prefix):].removeprefix("v")
             match = re.match(r"(\d+)\.(\d+)\.(\d+)(?![\d.])", version)
-            if match:
+            if match and not (strict and match.end() != len(version)):
                 # On equal numbers prefer the plain release over a variant
                 # (v0.6.3 over v0.6.3-hotfix.1 or v0.0.13-tmp1).
                 candidates.append((tuple(map(int, match.groups())), -len(version), version))
