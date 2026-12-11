@@ -513,7 +513,8 @@ class VersionMatrixExtractor:
         release here (agglayer-contracts "v8.0.0-fork.12").
         """
         return re.search(
-            r'-(alpha|beta|rc|test|pr)[.\-]?\d', tag_name, re.IGNORECASE) is not None
+            r'-(alpha|beta|rc|test|dev|pr|preview)[.\-]?\d|-op-private', tag_name,
+            re.IGNORECASE) is not None
 
     def _get_latest_version(self, component: str) -> Optional[str]:
         """Latest upstream version for a component, fetched once per run.
@@ -532,10 +533,10 @@ class VersionMatrixExtractor:
     def _get_json(self, url: str):
         """GET a URL once per run, returning (status_code, parsed JSON).
 
-        Keyed by URL rather than by component because the op-* components all
-        read the same optimism/releases page, and the prewarm requests them
-        concurrently. The per-URL lock makes the losers of that race wait for
-        the winner's response instead of issuing their own.
+        Keyed by URL rather than by component because several components can
+        read the same page, and the prewarm requests them concurrently. The
+        per-URL lock makes the losers of that race wait for the winner's
+        response instead of issuing their own.
         """
         with self._cache_lock:
             if url in self._url_cache:
@@ -561,61 +562,28 @@ class VersionMatrixExtractor:
             return None
 
         try:
+            # Monorepos tag each component as `<component>/vX.Y.Z`, and the tag can
+            # land well before its GitHub release (op-deployer/v0.10.2 has none).
             if component in ['op-batcher', 'op-deployer', 'op-node', 'op-proposer', 'op-reth']:
-                url = f"https://api.github.com/repos/{repo}/releases?per_page=100"
-                status_code, releases = self._get_json(url)
+                return self._get_highest_stable_tag(repo, f"{component}/v")
 
-                if status_code == 200:
-                    for release in releases:
-                        if 'tag_name' in release:
-                            tag_name = release['tag_name']
-                            if tag_name.startswith(component):
-                                # Skip prereleases when picking latest stable
-                                if self._is_prerelease(tag_name):
-                                    continue
-                                version = re.sub(
-                                    r'^v?', '', tag_name.split("/")[-1])
-                                return version
-                    print(f"No stable {component} release found in {url}")
-                else:
-                    print(f"Error fetching latest version for {component}: {status_code} from {url}")
-                # Never fall through to /releases/latest: these live in monorepos
-                # whose newest release belongs to some other component.
-                return None
-
-            # These components don't have any release, thus we rely on tags
+            # These components don't have any release, thus we rely on tags
             if component in [
                 'zkevm-prover', 'zkevm-bridge-service', 'op-succinct-proposer',
                 'zkevm-pool-manager', 'cdk-data-availability'
             ]:
-                url = f"https://api.github.com/repos/{repo}/tags"
-                status_code, tags = self._get_json(url)
-                if status_code == 200:
-                    for tag in tags:
-                        if 'name' in tag:
-                            tag_name = tag['name']
-
-                            # Don't consider v9 tags for zkevm-prover
-                            if component == 'zkevm-prover' and tag_name.startswith('v9'):
-                                continue
-
-                            # Skip prereleases when picking latest stable
-                            if self._is_prerelease(tag_name):
-                                continue
-
-                            latest_version = re.sub(r'^v?', '', tag_name)
-                            return latest_version
-                    print(f"No stable {component} tag found in {url}")
-                else:
-                    print(f"Error fetching latest version for {component}: {status_code} from {url}")
-                # These components have no releases, so /releases/latest cannot answer.
-                return None
+                # Don't consider v9 tags for zkevm-prover
+                skip = "v9" if component == 'zkevm-prover' else None
+                return self._get_highest_stable_tag(repo, "", skip_prefix=skip)
 
             url = f"https://api.github.com/repos/{repo}/releases/latest"
             status_code, release_data = self._get_json(url)
 
             if status_code == 200:
                 tag = release_data['tag_name']
+                # Some repos mark a prerelease as their latest release.
+                if self._is_prerelease(tag):
+                    return self._get_highest_stable_tag(repo, "")
                 version = re.sub(r'^v?', '', tag)
                 return version
             else:
@@ -625,6 +593,31 @@ class VersionMatrixExtractor:
         except Exception as e:
             print(f"Error fetching latest version for {component}: {e}")
             return None
+
+    def _get_highest_stable_tag(self, repo: str, tag_prefix: str,
+                                skip_prefix: Optional[str] = None) -> Optional[str]:
+        """Highest stable `<tag_prefix>[v]X.Y.Z[-suffix]` tag of a repo, without
+        its prefix. The tags API is not ordered by version, so take the max."""
+        url = f"https://api.github.com/repos/{repo}/git/matching-refs/tags/{tag_prefix}"
+        status_code, refs = self._get_json(url)
+        if status_code != 200:
+            print(f"Error fetching tags of {repo}: {status_code} from {url}")
+            return None
+        candidates = []
+        for ref in refs:
+            tag = ref["ref"].removeprefix("refs/tags/")
+            if (skip_prefix and tag.startswith(skip_prefix)) or self._is_prerelease(tag):
+                continue
+            version = tag[len(tag_prefix):].removeprefix("v")
+            match = re.match(r"(\d+)\.(\d+)\.(\d+)(?![\d.])", version)
+            if match:
+                # On equal numbers prefer the plain release over a variant
+                # (v0.6.3 over v0.6.3-hotfix.1 or v0.0.13-tmp1).
+                candidates.append((tuple(map(int, match.groups())), -len(version), version))
+        if not candidates:
+            print(f"No stable {tag_prefix or 'version'} tag found in {url}")
+            return None
+        return max(candidates)[2]
 
     def _determine_status(self, version: str, latest_version: str) -> Optional[str]:
         """Determine the status of a version based on various factors."""
