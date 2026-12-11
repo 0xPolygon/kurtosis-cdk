@@ -46,11 +46,11 @@ Environments using [op-reth](https://github.com/ethereum-optimism/optimism/tree/
 | aggkit | [0.12.0-rc5](https://github.com/agglayer/aggkit/releases/tag/v0.12.0-rc5) | [0.11.1](https://github.com/agglayer/aggkit/releases/tag/v0.11.1) | ⚡️ ahead |
 | agglayer | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | ✅ up to date |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
-| op-batcher | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | ✅ up to date |
+| op-batcher | [1.19.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.1) | [1.19.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.1) | ✅ up to date |
 | op-deployer | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | ✅ up to date |
 | op-node | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | ✅ up to date |
 | op-proposer | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | ✅ up to date |
-| op-reth | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | ✅ up to date |
+| op-reth | [2.12.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.12.0) | [2.12.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.12.0) | ✅ up to date |
 | zkevm-bridge-service | [0.6.4-RC5](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.4-RC5) | [0.6.3](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.3) | ⚡️ ahead |
 
 ### cdk-opreth-sovereign-pessimistic
@@ -62,11 +62,11 @@ Environments using [op-reth](https://github.com/ethereum-optimism/optimism/tree/
 | aggkit | [0.5.4](https://github.com/agglayer/aggkit/releases/tag/v0.5.4) | [0.11.1](https://github.com/agglayer/aggkit/releases/tag/v0.11.1) | 📌 pinned — Only supports aggkit 0.5.x so far. |
 | agglayer | [0.6.0](https://github.com/agglayer/agglayer/releases/tag/v0.6.0) | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | 📌 pinned — aggkit 0.5.4 signs V2/V3 certs, rejected by agglayer 0.6.1+. |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
-| op-batcher | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | ✅ up to date |
+| op-batcher | [1.19.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.1) | [1.19.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.1) | ✅ up to date |
 | op-deployer | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | ✅ up to date |
 | op-node | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | ✅ up to date |
 | op-proposer | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | [1.18.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-proposer/v1.18.0) | ✅ up to date |
-| op-reth | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | ✅ up to date |
+| op-reth | [2.12.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.12.0) | [2.12.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.12.0) | ✅ up to date |
 | zkevm-bridge-service | [0.6.4-RC5](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.4-RC5) | [0.6.3](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.3) | ⚡️ ahead |
 
 ### cdk-opreth-zkrollup
@@ -79,10 +79,10 @@ Environments using [op-reth](https://github.com/ethereum-optimism/optimism/tree/
 | aggkit-prover | [2.3.0](https://github.com/agglayer/provers/releases/tag/v2.3.0) | [2.3.0](https://github.com/agglayer/provers/releases/tag/v2.3.0) | ✅ up to date |
 | agglayer | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | [1.0.1](https://github.com/agglayer/agglayer/releases/tag/v1.0.1) | ✅ up to date |
 | agglayer-contracts | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | [12.2.3](https://github.com/agglayer/agglayer-contracts/releases/tag/v12.2.3) | ✅ up to date |
-| op-batcher | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | [1.19.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.0) | ✅ up to date |
+| op-batcher | [1.19.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.1) | [1.19.1](https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher/v1.19.1) | ✅ up to date |
 | op-deployer | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | [0.10.2](https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer/v0.10.2) | ✅ up to date |
 | op-node | [1.19.5](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.19.5) | [1.22.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-node/v1.22.0) | 📌 pinned — op-succinct 3.10.x cannot read op-node 1.19.6+ (dropped cross_unsafe_l2). |
-| op-reth | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | [2.11.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.11.0) | ✅ up to date |
+| op-reth | [2.12.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.12.0) | [2.12.0](https://github.com/ethereum-optimism/optimism/releases/tag/op-reth/v2.12.0) | ✅ up to date |
 | op-succinct-proposer | [3.10.0-agglayer](https://github.com/agglayer/op-succinct/releases/tag/v3.10.0-agglayer) | [3.13.0-agglayer](https://github.com/agglayer/op-succinct/releases/tag/v3.13.0-agglayer) | 📌 pinned — Only supports op-succinct 3.10.x so far. |
 | zkevm-bridge-service | [0.6.4-RC5](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.4-RC5) | [0.6.3](https://github.com/0xPolygon/zkevm-bridge-service/releases/tag/v0.6.3) | ⚡️ ahead |
 
@@ -174,7 +174,7 @@ The L1 clients: the devnet does not start without them.
 | anvil | [1.10.1](https://github.com/foundry-rs/foundry/releases/tag/v1.10.1) | [1.10.1](https://github.com/foundry-rs/foundry/releases/tag/v1.10.1) | ✅ up to date |
 | geth | [1.17.11](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.11) | [1.17.11](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.11) | ✅ up to date |
 | lighthouse | [8.3.3](https://github.com/sigp/lighthouse/releases/tag/v8.3.3) | [8.3.3](https://github.com/sigp/lighthouse/releases/tag/v8.3.3) | ✅ up to date |
-| reth | [2.11.0](https://github.com/paradigmxyz/reth/releases/tag/v2.11.0) | [2.11.0](https://github.com/paradigmxyz/reth/releases/tag/v2.11.0) | ✅ up to date |
+| reth | [2.12.1](https://github.com/paradigmxyz/reth/releases/tag/v2.12.1) | [2.12.1](https://github.com/paradigmxyz/reth/releases/tag/v2.12.1) | ✅ up to date |
 
 ### Additional
 
@@ -187,20 +187,20 @@ Everything else: databases, observability, utility images and the status checker
 | agglayer-dev-ui-aggkit | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | [0.1.2](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.2) | ✅ up to date |
 | agglogger | bf1f8c1 | bf1f8c1 | ✅ up to date |
 | arpeggio | v0.0.1 | N/A | N/A |
-| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [00a5d63](https://github.com/ethpandaops/assertoor/commit/00a5d63) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
+| assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [9c7cca5](https://github.com/ethpandaops/assertoor/commit/9c7cca5) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
 | blutgang | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | ✅ up to date |
 | bridge-hub-api | 2a71905 | 2a71905 | ✅ up to date |
 | bridge-hub-autoclaim | 2a71905 | 2a71905 | ✅ up to date |
 | bridge-hub-consumer | 2a71905 | 2a71905 | ✅ up to date |
 | e2e-test-runner | [dda31ee](https://github.com/agglayer/e2e/commit/dda31ee) | N/A | N/A |
 | erpc | [0.5.0](https://github.com/erpc/erpc/releases/tag/0.5.0) | [0.5.0](https://github.com/erpc/erpc/releases/tag/0.5.0) | ✅ up to date |
-| grafana | [13.3.2](https://github.com/grafana/grafana/releases/tag/v13.3.2) | [13.3.2](https://github.com/grafana/grafana/releases/tag/v13.3.2) | ✅ up to date |
+| grafana | [13.4.0](https://github.com/grafana/grafana/releases/tag/v13.4.0) | [13.4.0](https://github.com/grafana/grafana/releases/tag/v13.4.0) | ✅ up to date |
 | haproxy | 3.2-bookworm | N/A | N/A |
 | mitmproxy | [12.3.1](https://github.com/mitmproxy/mitmproxy/releases/tag/v12.3.1) | [12.3.1](https://github.com/mitmproxy/mitmproxy/releases/tag/v12.3.1) | ✅ up to date |
 | mongodb | 7.0.29 | N/A | N/A |
-| panoptichain | [8.3.1](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.1) | [8.3.1](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.1) | ✅ up to date |
+| panoptichain | [8.3.2](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.2) | [8.3.2](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.2) | ✅ up to date |
 | postgres | 17.6 | N/A | N/A |
-| prometheus | [3.16.0](https://github.com/prometheus/prometheus/releases/tag/v3.16.0) | [3.16.0](https://github.com/prometheus/prometheus/releases/tag/v3.16.0) | ✅ up to date |
+| prometheus | [3.17.0](https://github.com/prometheus/prometheus/releases/tag/v3.17.0) | [3.17.0](https://github.com/prometheus/prometheus/releases/tag/v3.17.0) | ✅ up to date |
 | status-checker | [0.2.10](https://github.com/0xPolygon/status-checker/releases/tag/v0.2.10) | [0.2.10](https://github.com/0xPolygon/status-checker/releases/tag/v0.2.10) | ✅ up to date |
 | zkevm-bridge-ui | 3f1a3a0 | 3f1a3a0 | ✅ up to date |
 
@@ -213,7 +213,7 @@ External Kurtosis packages this package depends on. Versions are pinned in the [
 | Package | Pinned version | Latest stable version | Status |
 |---------|----------------|-----------------------|--------|
 | [github.com/agglayer/optimism-package](https://github.com/agglayer/optimism-package) | [v2.1.3](https://github.com/agglayer/optimism-package/releases/tag/v2.1.3) | [v2.1.3](https://github.com/agglayer/optimism-package/releases/tag/v2.1.3) | ✅ up to date |
-| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [77cbfbb3f2c6](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | [HEAD (77cbfbb3f2c6)](https://github.com/ethpandaops/ethereum-package/tree/77cbfbb3f2c6ea7642ef612b087f18673a956d68) | ✅ up to date |
+| [github.com/ethpandaops/ethereum-package](https://github.com/ethpandaops/ethereum-package) | [58ea169e1146](https://github.com/ethpandaops/ethereum-package/tree/58ea169e11461dc5bfd4a91bb03dce2873e252a1) | [HEAD (58ea169e1146)](https://github.com/ethpandaops/ethereum-package/tree/58ea169e11461dc5bfd4a91bb03dce2873e252a1) | ✅ up to date |
 
 ### Additional
 
