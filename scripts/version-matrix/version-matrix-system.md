@@ -132,7 +132,12 @@ The latest version of an OP Stack component is the highest stable
 land days before its release, or never get one. Repositories without releases
 (`zkevm-prover`, `zkevm-bridge-service`...) use their highest stable tag too, since
 the tags API is not ordered by version. Prereleases (`-rc`, `-beta`, `-pr.N`,
-`-dev-test.N`...) never count as latest.
+`-dev-test.N`...) never count as latest, and OP Stack tags must be a bare
+`X.Y.Z` (the monorepo has one-off tags such as `op-node/v1.13.3-synctest.0`).
+
+A GitHub API or registry error fails the run, except a 404 or 422 that means
+a release or ref does not exist. Rendered as `N/A` or "behind", a rate limit
+would change the page and set off a bump PR.
 
 A new image that is in neither `EXTRA_IMAGES` nor `SKIPPED_IMAGES`
 makes the extractor print a warning, so it cannot be left out silently.
