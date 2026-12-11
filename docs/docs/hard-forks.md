@@ -26,7 +26,7 @@ Fork epochs are the ethereum-package `minimal` preset defaults, overridden in [`
 
 Checked against:
 
-- [ethereum-package 77cbfbb3f2c6](https://github.com/ethpandaops/ethereum-package/blob/77cbfbb3f2c6ea7642ef612b087f18673a956d68/src/package_io/input_parser.star)
+- [ethereum-package 58ea169e1146](https://github.com/ethpandaops/ethereum-package/blob/58ea169e11461dc5bfd4a91bb03dce2873e252a1/src/package_io/input_parser.star)
 - [geth v1.17.11](https://github.com/ethereum/go-ethereum/blob/v1.17.11/params/config.go)
 - [lighthouse v8.3.3](https://github.com/sigp/lighthouse/blob/v8.3.3/common/eth2_network_config/built_in_network_configs/mainnet/config.yaml)
 
