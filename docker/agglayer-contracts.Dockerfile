@@ -1,4 +1,4 @@
-FROM golang:1.27.3 AS polycli-builder
+FROM golang:1.27.4 AS polycli-builder
 ARG POLYCLI_BRANCH="main"
 ARG POLYCLI_TAG_OR_COMMIT_SHA="v0.1.123" # 2026-10-22
 WORKDIR /opt/polygon-cli
@@ -9,7 +9,7 @@ RUN git clone --branch ${POLYCLI_BRANCH} https://github.com/0xPolygon/polygon-cl
 
 # Node 26 breaks the contracts deploy scripts: they load yargs 16 via `yargs/yargs`, an
 # extensionless CJS file that Node 26 parses as ESM. Stay on Node 24 until upstream bumps yargs.
-FROM node:26.13.1-bookworm
+FROM node:26.14.0-bookworm
 LABEL author="devtools@polygon.technology"
 LABEL description="Helper image to deploy agglayer contracts"
 
