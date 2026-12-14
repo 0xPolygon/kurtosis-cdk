@@ -72,6 +72,9 @@ jobs:
       - name: Verify external package pins
         run: python3 scripts/version-matrix/verify-package-pins.py
 
+      - name: Verify pre-pulled images
+        run: python3 .github/scripts/verify-images.py
+
   typos:
     runs-on: ubuntu-latest
     timeout-minutes: 5
