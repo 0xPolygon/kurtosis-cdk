@@ -32,9 +32,6 @@ class RegistryPrefixAdder:
             # github cloud registry
             'ghcr.io',
         ]
-        # DEFAULT_IMAGES keys that no step of this package reads (the L1 clients come from
-        # ethereum-package), so they are neither rewritten nor pre-pulled.
-        self.unused_keys = ['"geth_image"', '"lighthouse_image"']
 
     def should_skip_image(self, image: str) -> bool:
         """Check if an image should be skipped (already has a private registry)."""
@@ -104,9 +101,7 @@ class RegistryPrefixAdder:
             image_pattern = r'(\s*"[^"]+"):\s*"([^"]+)"(.*)$'
             image_match = re.match(image_pattern, line)
 
-            if image_match and image_match.group(1).strip() in self.unused_keys:
-                modified_lines.append(line)
-            elif image_match:
+            if image_match:
                 key_part = image_match.group(1)
                 original_image = image_match.group(2)
                 rest_of_line = image_match.group(3)
