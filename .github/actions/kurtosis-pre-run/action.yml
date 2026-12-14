@@ -18,6 +18,14 @@ inputs:
     description: Whether to pull images from GCR
     required: false
     default: "true"
+  extra_images:
+    description: >-
+      Package images to pre-pull on top of the ones every job uses (postgres, geth and lighthouse):
+      "all" (default) pulls every package image, "none" only those, otherwise a whitespace-separated
+      list of substrings matched against the image names (e.g. "besu mongo zkevm-prover"). A job
+      must list every other package image it deploys, or it pulls it from Docker Hub at run time.
+    required: false
+    default: all
   gcp_workload_identity_provider:
     description: >-
       Workload identity provider used to authenticate to Google Cloud when pulling images from GCR.
@@ -131,6 +139,8 @@ runs:
     - name: Pre pull package images from GCR
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       shell: bash
+      env:
+        EXTRA_IMAGES: ${{ inputs.extra_images }}
       run: |
         # The Artifact Registry mirror intermittently 404s a layer blob of an entry built from a
         # mutable tag (e.g. virtual/haproxy:3.2-bookworm) even though the digest exists upstream on
@@ -151,7 +161,23 @@ runs:
         export -f pull_with_retry
         # -P 8 keeps the original parallelism; the wrapper exits non-zero once an image runs out of
         # attempts, so xargs still fails the step (123) instead of silently dropping that image.
-        cat modified-images.txt | xargs -n 1 -P 8 bash -c 'pull_with_retry "$@"' _
+        # Pull only the images the job deploys: the ones every job uses, plus the extra_images ones.
+        # An extra image that matches nothing is a typo or a stale entry: fail rather than skip it.
+        if [[ "${EXTRA_IMAGES}" == "all" ]]; then
+          cp modified-images.txt images-to-pull.txt
+        else
+          grep -E '/(postgres|ethereum/client-go|sigp/lighthouse):' modified-images.txt > images-to-pull.txt || true
+          for name in ${EXTRA_IMAGES}; do
+            [[ "${name}" == "none" ]] && continue
+            grep -F -- "${name}" modified-images.txt >> images-to-pull.txt || {
+              echo "::error::extra_images entry '${name}' matches no package image"
+              exit 1
+            }
+          done
+          sort -u -o images-to-pull.txt images-to-pull.txt
+        fi
+        cat images-to-pull.txt
+        xargs -n 1 -P 8 bash -c 'pull_with_retry "$@"' _ < images-to-pull.txt
 
     - name: Pre pull kurtosis core images from GCR
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
