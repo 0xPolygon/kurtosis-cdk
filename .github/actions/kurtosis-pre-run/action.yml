@@ -18,6 +18,14 @@ inputs:
     description: Whether to pull images from GCR
     required: false
     default: "true"
+  extra_images:
+    description: >-
+      Package images to pre-pull on top of the ones every job uses (postgres and lighthouse):
+      "all" (default) pulls every package image, "none" only those, otherwise a whitespace-separated
+      list of substrings matched against the image names (e.g. "besu mongo zkevm-prover"). A job
+      must list every other package image it deploys, or it pulls it from Docker Hub at run time.
+    required: false
+    default: all
   gcp_workload_identity_provider:
     description: >-
       Workload identity provider used to authenticate to Google Cloud when pulling images from GCR.
@@ -131,6 +139,8 @@ runs:
     - name: Pre pull package images from GCR
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       shell: bash
+      env:
+        EXTRA_IMAGES: ${{ inputs.extra_images }}
       run: |
         # The Artifact Registry mirror intermittently 404s a layer blob of an entry built from a
         # mutable tag (e.g. virtual/haproxy:3.2-bookworm) even though the digest exists upstream on
@@ -151,7 +161,23 @@ runs:
         export -f pull_with_retry
         # -P 8 keeps the original parallelism; the wrapper exits non-zero once an image runs out of
         # attempts, so xargs still fails the step (123) instead of silently dropping that image.
-        cat modified-images.txt | xargs -n 1 -P 8 bash -c 'pull_with_retry "$@"' _
+        # Pull only the images the job deploys: the ones every job uses, plus the extra_images ones.
+        # An extra image that matches nothing is a typo or a stale entry: fail rather than skip it.
+        if [[ "${EXTRA_IMAGES}" == "all" ]]; then
+          cp modified-images.txt images-to-pull.txt
+        else
+          grep -E '/(postgres|sigp/lighthouse):' modified-images.txt > images-to-pull.txt || true
+          for name in ${EXTRA_IMAGES}; do
+            [[ "${name}" == "none" ]] && continue
+            grep -F -- "${name}" modified-images.txt >> images-to-pull.txt || {
+              echo "::error::extra_images entry '${name}' matches no package image"
+              exit 1
+            }
+          done
+          sort -u -o images-to-pull.txt images-to-pull.txt
+        fi
+        cat images-to-pull.txt
+        xargs -n 1 -P 8 bash -c 'pull_with_retry "$@"' _ < images-to-pull.txt
 
     - name: Pre pull kurtosis core images from GCR
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
@@ -163,11 +189,11 @@ runs:
           "kurtosistech/core:${{ inputs.kurtosis_version }}"
           "kurtosistech/files-artifacts-expander:${{ inputs.kurtosis_version }}"
           "timberio/vector:0.45.0-debian"
-          "traefik:v2.11.62"
-          "alpine:3.17"
+          "ghcr.io/traefik/traefik:v2.11.62 traefik:v2.11.62"
+          "alpine:3.24"
           "badouralix/curl-jq:latest"
           "protolambda/eth2-val-tools:latest"
-          "ethpandaops/ethereum-genesis-generator:5.2.2"
+          "ethpandaops/ethereum-genesis-generator:6.2.13"
           "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
         )
         # Same transient Artifact Registry blob 404 as the package images step above; retry each
@@ -189,6 +215,14 @@ runs:
         pids=()
         for image in "${images[@]}"; do
           (
+            # "<ghcr.io image> <local name>": pulled straight from ghcr.io, which carries
+            # linux/amd64 for it, and tagged back to the name the engine looks up.
+            if [[ "${image}" == ghcr.io/* ]]; then
+              read -r source alias <<< "${image}"
+              pull_with_retry "${source}" || exit 1
+              docker tag "${source}" "${alias}"
+              exit 0
+            fi
             pull_with_retry "${registry}/${image}" || exit 1
             # Docker refuses to create a tag whose reference carries a digest, and a digest-pinned
             # image is already addressed by its digest downstream, so there is no alias to create.

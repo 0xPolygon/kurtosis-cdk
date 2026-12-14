@@ -72,6 +72,9 @@ jobs:
       - name: Verify external package pins
         run: python3 scripts/version-matrix/verify-package-pins.py
 
+      - name: Verify pre-pulled images
+        run: python3 .github/scripts/verify-images.py
+
   typos:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -177,6 +180,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          extra_images: none
 
       - name: Kurtosis run
         run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} .
@@ -223,7 +227,15 @@ jobs:
             else
               job_name="${file_name}"
             fi
-            echo "{\"name\": \"$job_name\", \"path\": \"$file_path\"}"
+            # Package images the job deploys beyond postgres and lighthouse (see the
+            # kurtosis-pre-run action). The stateless executor runs when erigon_strict_mode is on,
+            # which is the default: only the cdk-erigon sovereign configs turn it off.
+            case "${job_name}" in
+              cdk-erigon-rollup|cdk-erigon-validium|anvil-rollup) extra_images="zkevm-prover" ;;
+              besu-*) extra_images="besu" ;;
+              *) extra_images="none" ;;
+            esac
+            echo "{\"name\": \"$job_name\", \"path\": \"$file_path\", \"extra_images\": \"$extra_images\"}"
           done | jq -s -c '.')
           echo "matrix=${matrix}" >> $GITHUB_OUTPUT
           echo "matrix:"
@@ -246,6 +258,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          extra_images: ${{ matrix.file.extra_images }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=${{ matrix.file.path }} .
@@ -285,6 +298,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          extra_images: none
 
       - name: Kurtosis run
         run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/op-succinct/mock-prover.yml .
@@ -371,6 +385,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          extra_images: mongo haproxy
 
       - name: Kurtosis run
         run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/additional-services.yml .
@@ -469,6 +484,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          extra_images: none
 
       - name: Deploy local L1 chain
         run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
@@ -511,6 +527,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          extra_images: none
 
       - name: Kurtosis run
         run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/other/anvil/anvil-l2-rollup.yml .
