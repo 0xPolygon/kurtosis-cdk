@@ -15,17 +15,19 @@ inputs:
     description: The token for Docker Hub
     required: false
   pull_images_from_gcr:
-    description: >-
-      Whether to pre-pull the Kurtosis core images. The name is historical: the images now come
-      from ghcr.io and Docker Hub, no longer from Google Artifact Registry.
+    description: Whether to pull images from GCR
     required: false
     default: "true"
   gcp_workload_identity_provider:
-    description: Deprecated and unused, kept so existing callers keep working.
+    description: >-
+      Workload identity provider used to authenticate to Google Cloud when pulling images from GCR.
+      Defaults to the shared github-wif provider when empty.
     required: false
     default: ""
   gcp_service_account:
-    description: Deprecated and unused, kept so existing callers keep working.
+    description: >-
+      Service account impersonated through the workload identity provider when pulling images from
+      GCR. Defaults to kurtosis-cdk-ci when empty.
     required: false
     default: ""
 
@@ -91,28 +93,49 @@ runs:
         username: ${{ github.actor }}
         password: ${{ github.token }}
 
-    # Pre pull the Kurtosis core images straight from their source registry. Docker Hub pulls use
-    # the login above for the authenticated rate limit.
-    - name: Pre pull kurtosis core images
-      if: ${{ inputs.pull_images_from_gcr == 'true' }}
+    # Pull images from GCR if specified
+    - name: Detect fork
+      id: detect-fork
       shell: bash
       run: |
-        # "<pulled image> [<local name>]": the engine looks an image up by its Docker Hub name, so
-        # an image pulled from ghcr.io is tagged back to it.
-        images=(
-          "kurtosistech/engine:${{ inputs.kurtosis_version }}"
-          "kurtosistech/core:${{ inputs.kurtosis_version }}"
-          "kurtosistech/files-artifacts-expander:${{ inputs.kurtosis_version }}"
-          "timberio/vector:0.45.0-debian"
-          "ghcr.io/traefik/traefik:v2.11.62 traefik:v2.11.62"
-          "alpine:3.17"
-          "badouralix/curl-jq:latest"
-          "protolambda/eth2-val-tools:latest"
-          "ethpandaops/ethereum-genesis-generator:5.2.2"
-          "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
-        )
-        # Retry each pull a bounded number of times so a transient registry error does not fail
-        # the job.
+        # If running from a fork, fallback to public images.
+        if [[ "${{ github.event.pull_request.head.repo.fork }}" == "true" ]]; then
+          echo "pull_gcr=false" >> $GITHUB_OUTPUT
+        else
+          echo "pull_gcr=${{ inputs.pull_images_from_gcr }}" >> $GITHUB_OUTPUT
+        fi
+
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      with:
+        python-version: 3.13
+
+    - name: Add registry prefix to image names
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      shell: bash
+      run: |
+        script_path=$(realpath "${{ github.action_path }}/../../scripts/add-registry-prefix.py")
+        python3 "${script_path}" --registry-prefix "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/virtual"
+
+    - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      with:
+        workload_identity_provider: ${{ inputs.gcp_workload_identity_provider || 'projects/337907489413/locations/global/workloadIdentityPools/github-wif/providers/github' }}
+        service_account: ${{ inputs.gcp_service_account || 'kurtosis-cdk-ci@prj-polygonlabs-devtools-dev.iam.gserviceaccount.com' }}
+
+    - name: Configure Docker to use GCR
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      shell: bash
+      run: gcloud auth configure-docker europe-west2-docker.pkg.dev
+
+    - name: Pre pull package images from GCR
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      shell: bash
+      run: |
+        # The Artifact Registry mirror intermittently 404s a layer blob of an entry built from a
+        # mutable tag (e.g. virtual/haproxy:3.2-bookworm) even though the digest exists upstream on
+        # Docker Hub, which fails the whole job. The mirror cannot be repaired from CI, so retry
+        # each pull a bounded number of times; a transient failure then succeeds on a later attempt.
         pull_with_retry() {
           local image="$1" attempt
           for attempt in 1 2 3; do
@@ -125,15 +148,60 @@ runs:
           echo "::error::docker pull ${image} failed after 3 attempts"
           return 1
         }
-        # Pull in parallel, but wait on every pid explicitly: a bare `wait` returns 0 even when a
-        # background pull failed, which would hide the failure.
+        export -f pull_with_retry
+        # -P 8 keeps the original parallelism; the wrapper exits non-zero once an image runs out of
+        # attempts, so xargs still fails the step (123) instead of silently dropping that image.
+        cat modified-images.txt | xargs -n 1 -P 8 bash -c 'pull_with_retry "$@"' _
+
+    - name: Pre pull kurtosis core images from GCR
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      shell: bash
+      run: |
+        registry="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/virtual"
+        images=(
+          "kurtosistech/engine:${{ inputs.kurtosis_version }}"
+          "kurtosistech/core:${{ inputs.kurtosis_version }}"
+          "kurtosistech/files-artifacts-expander:${{ inputs.kurtosis_version }}"
+          "timberio/vector:0.45.0-debian"
+          "ghcr.io/traefik/traefik:v2.11.62 traefik:v2.11.62"
+          "alpine:3.17"
+          "badouralix/curl-jq:latest"
+          "protolambda/eth2-val-tools:latest"
+          "ethpandaops/ethereum-genesis-generator:5.2.2"
+          "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
+        )
+        # Same transient Artifact Registry blob 404 as the package images step above; retry each
+        # pull a bounded number of times before treating the image as genuinely unavailable.
+        pull_with_retry() {
+          local image="$1" attempt
+          for attempt in 1 2 3; do
+            docker pull "${image}" && return 0
+            echo "::warning::docker pull ${image} failed (attempt ${attempt}/3)"
+            if ((attempt < 3)); then
+              sleep 5
+            fi
+          done
+          echo "::error::docker pull ${image} failed after 3 attempts"
+          return 1
+        }
+        # Pull in parallel as before, but wait on every pid explicitly: a bare `wait` returns 0 even
+        # when a background pull failed, which would hide the failure.
         pids=()
-        for entry in "${images[@]}"; do
+        for image in "${images[@]}"; do
           (
-            read -r source alias <<< "${entry}"
-            pull_with_retry "${source}" || exit 1
-            if [[ -n "${alias}" ]]; then
+            # "<ghcr.io image> <local name>": pulled straight from ghcr.io, which carries
+            # linux/amd64 for it, and tagged back to the name the engine looks up.
+            if [[ "${image}" == ghcr.io/* ]]; then
+              read -r source alias <<< "${image}"
+              pull_with_retry "${source}" || exit 1
               docker tag "${source}" "${alias}"
+              exit 0
+            fi
+            pull_with_retry "${registry}/${image}" || exit 1
+            # Docker refuses to create a tag whose reference carries a digest, and a digest-pinned
+            # image is already addressed by its digest downstream, so there is no alias to create.
+            if [[ "${image}" != *@sha256:* ]]; then
+              docker tag "${registry}/${image}" "${image}"
             fi
           ) &
           pids+=($!)
@@ -148,6 +216,6 @@ runs:
         fi
 
     - name: Display docker images
-      if: ${{ inputs.pull_images_from_gcr == 'true' }}
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       shell: bash
       run: docker images
