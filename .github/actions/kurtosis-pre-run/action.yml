@@ -20,7 +20,7 @@ inputs:
     default: "true"
   extra_images:
     description: >-
-      Package images to pre-pull on top of the ones every job uses (postgres, geth and lighthouse):
+      Package images to pre-pull on top of the ones every job uses (postgres and lighthouse):
       "all" (default) pulls every package image, "none" only those, otherwise a whitespace-separated
       list of substrings matched against the image names (e.g. "besu mongo zkevm-prover"). A job
       must list every other package image it deploys, or it pulls it from Docker Hub at run time.
@@ -166,7 +166,7 @@ runs:
         if [[ "${EXTRA_IMAGES}" == "all" ]]; then
           cp modified-images.txt images-to-pull.txt
         else
-          grep -E '/(postgres|ethereum/client-go|sigp/lighthouse):' modified-images.txt > images-to-pull.txt || true
+          grep -E '/(postgres|sigp/lighthouse):' modified-images.txt > images-to-pull.txt || true
           for name in ${EXTRA_IMAGES}; do
             [[ "${name}" == "none" ]] && continue
             grep -F -- "${name}" modified-images.txt >> images-to-pull.txt || {

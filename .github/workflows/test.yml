@@ -227,7 +227,7 @@ jobs:
             else
               job_name="${file_name}"
             fi
-            # Package images the job deploys beyond postgres, geth and lighthouse (see the
+            # Package images the job deploys beyond postgres and lighthouse (see the
             # kurtosis-pre-run action). The stateless executor runs when erigon_strict_mode is on,
             # which is the default: only the cdk-erigon sovereign configs turn it off.
             case "${job_name}" in
