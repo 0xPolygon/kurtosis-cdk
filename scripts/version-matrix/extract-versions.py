@@ -63,8 +63,6 @@ PINNED_VERSIONS = {
     ("cdk-erigon-zkrollup", "cdk-erigon"): "Only supports cdk-erigon 2.61.x so far.",
     ("cdk-erigon-validium", "agglayer"): "Only supports agglayer 0.6.0-rc.5 so far.",
     ("cdk-erigon-zkrollup", "agglayer"): "Only supports agglayer 0.6.0-rc.5 so far.",
-    ("cdk-opreth-zkrollup", "op-succinct-proposer"): "Only supports op-succinct 3.10.x so far.",
-    ("cdk-opreth-zkrollup", "op-node"): "op-succinct 3.10.x cannot read op-node 1.19.6+ (dropped cross_unsafe_l2).",
     # "additional" holds the EXTRA_IMAGES rows of the default images tables.
     ("additional", "assertoor"): "v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does.",
 }
@@ -256,7 +254,7 @@ class VersionMatrixExtractor:
             "op-node": "ethereum-optimism/optimism",
             "op-proposer": "ethereum-optimism/optimism",
             # succinct components
-            "op-succinct-proposer": "agglayer/op-succinct",
+            "op-succinct-proposer": "succinctlabs/op-succinct",
             # ethereum components
             "anvil": "foundry-rs/foundry",
             "geth": "ethereum/go-ethereum",
