@@ -16,7 +16,7 @@ on:
 
 permissions:
   contents: read
-  actions: write
+  actions: read
   id-token: write
 
 env:
@@ -32,7 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -42,14 +44,14 @@ jobs:
           pull_images_from_gcr: "false"
 
       - name: Kurtosis run
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       - name: Monitor rollup progress
         working-directory: .github/scripts
-        run: ./monitor.sh ${{ env.ENCLAVE_NAME }}
+        run: ./monitor.sh "${ENCLAVE_NAME}"
 
       - name: Run bridge tests
         uses: ./.github/actions/bridge-tests
@@ -68,7 +70,9 @@ jobs:
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - id: set-matrix
         run: |
@@ -103,7 +107,9 @@ jobs:
       matrix:
         file: ${{ fromJson(needs.list-ymls.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -112,16 +118,20 @@ jobs:
           docker_token: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Kurtosis run
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=${{ matrix.file.path }} .
+        env:
+          FILE_PATH: ${{ matrix.file.path }}
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file="${FILE_PATH}" .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       - name: Monitor rollup progress
+        env:
+          FILE_PATH: ${{ matrix.file.path }}
         run: |
-          sequencer_type=$(yq --raw-output '.args.sequencer_type' ${{ matrix.file.path }})
-          consensus_contract_type=$(yq --raw-output '.args.consensus_contract_type' ${{ matrix.file.path }})
-          ./.github/scripts/monitor.sh ${{ env.ENCLAVE_NAME }} "$sequencer_type" "$consensus_contract_type"
+          sequencer_type=$(yq --raw-output '.args.sequencer_type' "${FILE_PATH}")
+          consensus_contract_type=$(yq --raw-output '.args.consensus_contract_type' "${FILE_PATH}")
+          ./.github/scripts/monitor.sh "${ENCLAVE_NAME}" "$sequencer_type" "$consensus_contract_type"
 
       - name: Run bridge tests
         uses: ./.github/actions/bridge-tests
@@ -141,7 +151,9 @@ jobs:
     # optimistic-mode cert wait), so give the job headroom over deploy + monitor + both bats suites.
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -150,14 +162,14 @@ jobs:
           docker_token: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Kurtosis run
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/op-succinct/mock-prover.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/op-succinct/mock-prover.yml .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       - name: Monitor rollup progress
         working-directory: .github/scripts
-        run: ./monitor.sh ${{ env.ENCLAVE_NAME }} op-reth fep
+        run: ./monitor.sh "${ENCLAVE_NAME}" op-reth fep
 
       - name: Install bats
         uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
@@ -191,7 +203,7 @@ jobs:
 
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${{ env.ENCLAVE_NAME }}"
+          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           # FEP settlement is slow on a contended runner; give the claim a generous wall-clock wait.
           export CLAIM_WAIT_DURATION="60m"
 
@@ -210,9 +222,9 @@ jobs:
           # finalized L1-info-tree leaf); with no PP rollups in this single-network job, the spammer's
           # L1->L2 leg is the ONLY thing that advances it. Stopping it freezes the cap and the claim
           # times out ("deposit stuck") — the same cap-freeze fixed in the multi-l2 job and test.yml.
-          kurtosis service stop ${{ env.ENCLAVE_NAME }} bridge-spammer-001
+          kurtosis service stop "${ENCLAVE_NAME}" bridge-spammer-001
           bats --filter 'bridge native ETH from L1 to L2' ./tests/agglayer/bridges.bats || exit 1
-          kurtosis service start ${{ env.ENCLAVE_NAME }} bridge-spammer-001
+          kurtosis service start "${ENCLAVE_NAME}" bridge-spammer-001
           bats --filter 'bridge native ETH from L2 to L1' ./tests/agglayer/bridges.bats || exit 1
 
       - name: Post kurtosis run
@@ -226,7 +238,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -235,16 +249,16 @@ jobs:
           docker_token: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Kurtosis run
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/additional-services.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/additional-services.yml .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       - name: Verify arpeggio rpc
         run: |
           result=$(yq '.args.additional_services | contains(["arpeggio"])' ./.github/tests/additional-services.yml)
           if [ "$result" = "true" ]; then
-            cast bn --rpc-url $(kurtosis port print ${{ env.ENCLAVE_NAME }} arpeggio-001 rpc)
+            cast bn --rpc-url $(kurtosis port print "${ENCLAVE_NAME}" arpeggio-001 rpc)
           else
             echo "Arpeggio is not deployed."
           fi
@@ -253,7 +267,7 @@ jobs:
         run: |
           result=$(yq '.args.additional_services | contains(["blutgang"])' ./.github/tests/additional-services.yml)
           if [ "$result" = "true" ]; then
-            cast bn --rpc-url $(kurtosis port print ${{ env.ENCLAVE_NAME }} blutgang-001 http)
+            cast bn --rpc-url $(kurtosis port print "${ENCLAVE_NAME}" blutgang-001 http)
           else
             echo "Blutgang is not deployed."
           fi
@@ -262,7 +276,7 @@ jobs:
         run: |
           result=$(yq '.args.additional_services | contains(["erpc"])' ./.github/tests/additional-services.yml)
           if [ "$result" = "true" ]; then
-            cast bn --rpc-url "$(kurtosis port print ${{ env.ENCLAVE_NAME }} erpc-001 rpc)/main/evm/2151908"
+            cast bn --rpc-url "$(kurtosis port print "${ENCLAVE_NAME}" erpc-001 rpc)/main/evm/2151908"
           else
             echo "ERPC is not deployed."
           fi
@@ -275,7 +289,7 @@ jobs:
             exit 0
           fi
 
-          prometheus_url=$(kurtosis port print ${{ env.ENCLAVE_NAME }} prometheus-001 http)
+          prometheus_url=$(kurtosis port print "${ENCLAVE_NAME}" prometheus-001 http)
           # Panoptichain follows both chains, and its L2 time to mine sender is funded.
           queries=(
             'panoptichain_system_uptime'
@@ -307,7 +321,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -316,17 +332,17 @@ jobs:
           docker_token: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Deploy local L1 chain
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
 
       - name: Deploy to local L1 chain
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/external-l1/deploy-cdk-to-local-l1.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/external-l1/deploy-cdk-to-local-l1.yml .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       - name: Monitor rollup progress
         working-directory: .github/scripts
-        run: ./monitor.sh ${{ env.ENCLAVE_NAME }}
+        run: ./monitor.sh "${ENCLAVE_NAME}"
 
       - name: Run bridge tests
         uses: ./.github/actions/bridge-tests
@@ -344,7 +360,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -353,7 +371,7 @@ jobs:
           docker_token: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Deploy L1 chain
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
 
       - name: Deploy gas token on L1
         run: |
@@ -366,7 +384,7 @@ jobs:
           printf "[profile.default]\nsrc = 'contracts'\nout = 'out'\nlibs = ['node_modules']\n" > foundry.toml
 
           echo "Deploying gas token to L1..."
-          l1_rpc_url=$(kurtosis port print ${{ env.ENCLAVE_NAME }} el-1-${{ env.L1_EL_TYPE }}-${{ env.L1_CL_TYPE }} rpc)
+          l1_rpc_url=$(kurtosis port print "${ENCLAVE_NAME}" el-1-"${L1_EL_TYPE}"-"${L1_CL_TYPE}" rpc)
           forge create \
             --broadcast \
             --json \
@@ -385,14 +403,14 @@ jobs:
           yq -Y --in-place ".args.gas_token_address = \"$gas_token_address\"" ./.github/tests/nightly/gas-token/pre-deployed.yml
 
       - name: Deploy the rest of the stack
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/nightly/gas-token/pre-deployed.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/nightly/gas-token/pre-deployed.yml .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       - name: Monitor rollup progress
         working-directory: .github/scripts
-        run: ./monitor.sh ${{ env.ENCLAVE_NAME }} cdk-erigon cdk-validium
+        run: ./monitor.sh "${ENCLAVE_NAME}" cdk-erigon cdk-validium
 
       - name: Run bridge tests
         uses: ./.github/actions/bridge-tests
@@ -435,17 +453,21 @@ jobs:
     # waits with margin. (num_chains=3 is a manual workflow_dispatch run; the nightly default is 2.)
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Resolve number of chains
+        env:
+          NUM_CHAINS: ${{ github.event.inputs.num_chains || '2' }}
         run: |
-          num_chains="${{ github.event.inputs.num_chains || '2' }}"
+          num_chains="${NUM_CHAINS}"
           if [[ "${num_chains}" != "2" && "${num_chains}" != "3" ]]; then
             echo "Invalid num_chains '${num_chains}' (must be 2 or 3)"
             exit 1
           fi
           echo "NUM_CHAINS=${num_chains}" >> "$GITHUB_ENV"
-          echo "Multi-L2 e2e: deploying ${num_chains} L2 networks into enclave ${{ env.ENCLAVE_NAME }}"
+          echo "Multi-L2 e2e: deploying ${num_chains} L2 networks into enclave ${ENCLAVE_NAME}"
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
@@ -456,29 +478,29 @@ jobs:
       # Network 1 is the FIRST run into the enclave: it deploys the L1, the agglayer stack, and
       # rollup-001. Networks 2/3 attach to this same L1 + agglayer (deploy_l1/deploy_agglayer: false).
       - name: Deploy network 1 (cdk-erigon, full stack)
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/multi-l2/network-1-cdk-erigon.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/multi-l2/network-1-cdk-erigon.yml .
 
       - name: Deploy network 2 (cdk-op-reth, attached)
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/multi-l2/network-2-op-reth.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/multi-l2/network-2-op-reth.yml .
 
       - name: Deploy network 3 (op-succinct, attached)
         if: env.NUM_CHAINS == '3'
-        run: kurtosis run --enclave=${{ env.ENCLAVE_NAME }} --args-file=./.github/tests/multi-l2/network-3-op-succinct.yml .
+        run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/multi-l2/network-3-op-succinct.yml .
 
       - name: Inspect enclave
-        run: kurtosis enclave inspect ${{ env.ENCLAVE_NAME }}
+        run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
       # monitor.sh drives each L2 forward and waits for batches/blocks. It takes a deployment_suffix
       # (4th arg) so we can monitor each attached rollup, not just -001.
       - name: Monitor network 1 (cdk-erigon)
-        run: ./.github/scripts/monitor.sh ${{ env.ENCLAVE_NAME }} cdk-erigon ecdsa-multisig -001
+        run: ./.github/scripts/monitor.sh "${ENCLAVE_NAME}" cdk-erigon ecdsa-multisig -001
 
       - name: Monitor network 2 (op-reth)
-        run: ./.github/scripts/monitor.sh ${{ env.ENCLAVE_NAME }} op-reth ecdsa-multisig -002
+        run: ./.github/scripts/monitor.sh "${ENCLAVE_NAME}" op-reth ecdsa-multisig -002
 
       - name: Monitor network 3 (op-succinct)
         if: env.NUM_CHAINS == '3'
-        run: ./.github/scripts/monitor.sh ${{ env.ENCLAVE_NAME }} op-reth fep -003
+        run: ./.github/scripts/monitor.sh "${ENCLAVE_NAME}" op-reth fep -003
 
       # L1<->L2 bridging for EACH rollup, using the repo's canonical native-safe bridge tests run in
       # that rollup's in-enclave test-runner-00X (the same mechanism as ./.github/actions/bridge-tests,
@@ -497,13 +519,13 @@ jobs:
           # ./.github/actions/bridge-tests action. These tests read depositCount() and then claim that
           # exact --deposit-count, so a concurrent spammer deposit on the shared L1 bridge (L1->L2
           # direction) or on rollup-001's L2 bridge (L2->L1 direction) can race the index.
-          kurtosis service stop ${{ env.ENCLAVE_NAME }} bridge-spammer-001
+          kurtosis service stop "${ENCLAVE_NAME}" bridge-spammer-001
 
           suffixes="001 002"
           [[ "${NUM_CHAINS}" == "3" ]] && suffixes="001 002 003"
           for s in ${suffixes}; do
             echo "::group::L1<->L2 bridge tests for rollup ${s}"
-            kurtosis service exec ${{ env.ENCLAVE_NAME }} "test-runner-${s}" \
+            kurtosis service exec "${ENCLAVE_NAME}" "test-runner-${s}" \
               "bats --filter 'bridge native ETH from L1 to L2' tests/agglayer/bridges.bats"
 
             # The op-succinct/FEP rollup (003) is the exception for the L2->L1 direction: its claim only
@@ -527,16 +549,16 @@ jobs:
             # point, so a failed start is a real problem and should fail the step loudly rather than let
             # 003's L2->L1 run into a guaranteed cap-freeze timeout.
             if [[ "${s}" == "003" ]]; then
-              kurtosis service start ${{ env.ENCLAVE_NAME }} bridge-spammer-001
+              kurtosis service start "${ENCLAVE_NAME}" bridge-spammer-001
             fi
-            kurtosis service exec ${{ env.ENCLAVE_NAME }} "test-runner-${s}" \
+            kurtosis service exec "${ENCLAVE_NAME}" "test-runner-${s}" \
               "bats --filter 'bridge native ETH from L2 to L1' tests/agglayer/bridges.bats"
             echo "::endgroup::"
           done
 
           # Ensure the spammer is running for the subsequent L2<->L2 + certificate-settlement steps
           # (already running when the FEP rollup was present; the guard makes this a no-op then).
-          kurtosis service start ${{ env.ENCLAVE_NAME }} bridge-spammer-001 || true
+          kurtosis service start "${ENCLAVE_NAME}" bridge-spammer-001 || true
 
       - name: Install bats
         uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
@@ -579,8 +601,8 @@ jobs:
           # already in use" conflict a bare start on an already-running service can hit and reuses the
           # state the preceding step left it in. No depositCount race here — the all-pairs claims look
           # bridges up by tx hash, not a pre-read depositCount().
-          kurtosis service stop ${{ env.ENCLAVE_NAME }} bridge-spammer-001 || true
-          kurtosis service start ${{ env.ENCLAVE_NAME }} bridge-spammer-001 || true
+          kurtosis service stop "${ENCLAVE_NAME}" bridge-spammer-001 || true
+          kurtosis service start "${ENCLAVE_NAME}" bridge-spammer-001 || true
 
           pushd agglayer-e2e || exit 1
 
@@ -590,7 +612,7 @@ jobs:
 
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${{ env.ENCLAVE_NAME }}"
+          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           export CLAIM_WAIT_DURATION="20m"
 
           # FEP source-certificate settlement is slow and resource-bound on the contended multi-stack
@@ -624,7 +646,7 @@ jobs:
       # shared agglayer (the user's core requirement), on top of the bats claim assertions.
       - name: Assert certificate settlement per rollup
         run: |
-          readrpc=$(kurtosis port print ${{ env.ENCLAVE_NAME }} agglayer aglr-readrpc)
+          readrpc=$(kurtosis port print "${ENCLAVE_NAME}" agglayer aglr-readrpc)
           echo "Agglayer readrpc: ${readrpc}"
           network_ids="1 2"
           [[ "${NUM_CHAINS}" == "3" ]] && network_ids="1 2 3"
@@ -668,8 +690,8 @@ jobs:
           # recovery (its aggchain-proof cap only moves with new L1-info-tree leaves — see
           # network-3-op-succinct.yml), and the spammer's on-chain L1<->L2 bridging keeps adding them even
           # while agglayer is down. Stop-then-start avoids the "container name already in use" flake.
-          kurtosis service stop  ${{ env.ENCLAVE_NAME }} bridge-spammer-001 || true
-          kurtosis service start ${{ env.ENCLAVE_NAME }} bridge-spammer-001 || true
+          kurtosis service stop  "${ENCLAVE_NAME}" bridge-spammer-001 || true
+          kurtosis service start "${ENCLAVE_NAME}" bridge-spammer-001 || true
 
           pushd agglayer-e2e || exit 1
 
@@ -680,7 +702,7 @@ jobs:
           # Same env as the "Run L2<->L2 bridge tests (all pairs)" step so the e2e helpers resolve identically.
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${{ env.ENCLAVE_NAME }}"
+          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           export CLAIM_WAIT_DURATION="20m"
           # Per-step claim budget. Only the PP source (1->2) does a full claim here and it settles
           # fast, so a modest budget is plenty (the flaky slow FEP-source claim was dropped in favour
@@ -720,6 +742,7 @@ jobs:
 
   workflow-summary:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: ${{ always() && github.event_name == 'schedule' }}
     needs:
       - run-without-args
@@ -730,8 +753,9 @@ jobs:
       - run-with-pre-deployed-gas-token
       - run-with-multi-l2
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: scripts/perf
 
       - name: Job durations
