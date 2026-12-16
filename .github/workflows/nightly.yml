@@ -203,7 +203,6 @@ jobs:
 
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           # FEP settlement is slow on a contended runner; give the claim a generous wall-clock wait.
           export CLAIM_WAIT_DURATION="60m"
 
@@ -612,7 +611,6 @@ jobs:
 
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           export CLAIM_WAIT_DURATION="20m"
 
           # FEP source-certificate settlement is slow and resource-bound on the contended multi-stack
@@ -702,7 +700,6 @@ jobs:
           # Same env as the "Run L2<->L2 bridge tests (all pairs)" step so the e2e helpers resolve identically.
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           export CLAIM_WAIT_DURATION="20m"
           # Per-step claim budget. Only the PP source (1->2) does a full claim here and it settles
           # fast, so a modest budget is plenty (the flaky slow FEP-source claim was dropped in favour

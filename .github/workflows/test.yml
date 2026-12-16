@@ -363,7 +363,6 @@ jobs:
 
           export BATS_LIB_PATH="$PWD/core/helpers/lib"
           export PROJECT_ROOT="$PWD"
-          export ENCLAVE_NAME="${ENCLAVE_NAME}"
           # FEP settlement is slow on a contended runner; give the claim a generous wall-clock wait.
           export CLAIM_WAIT_DURATION="60m"
 
