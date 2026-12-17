@@ -195,8 +195,11 @@ runs:
 
         # Public images, from the image names the package pins. Optional ones are matched against
         # the part after /public/ up to the tag, so that "cdk" does not match op-deployer:...-cdk.
+        # The files come from the action's own checkout: a consumer such as agglayer/e2e checks
+        # kurtosis-cdk out into a subfolder, so the job's working directory has no src/.
+        root=$(realpath "${GITHUB_ACTION_PATH}/../../..")
         grep -rhoE "${public}/[a-z0-9./-]+:[A-Za-z0-9._-]+" \
-          src/package_io/constants.star src/additional_services/agglayer_dashboard.star \
+          "${root}/src/package_io/constants.star" "${root}/src/additional_services/agglayer_dashboard.star" \
           | sort -u > "${dir}/public-all.txt"
         grep -E '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" > "${dir}/public.txt"
         grep -vE '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" \
