@@ -76,6 +76,9 @@ jobs:
       - name: Verify pre-pulled images
         run: python3 .github/scripts/verify-images.py
 
+      - name: Test the image cache script
+        run: bash .github/scripts/test-cache-images.sh
+
   typos:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -191,7 +194,8 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: none
+          extra_images: op-deployer agglogger agglayer-dashboard
+          save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" .
@@ -240,13 +244,16 @@ jobs:
             else
               job_name="${file_name}"
             fi
-            # Package images the job deploys beyond postgres and lighthouse (see the
+            # Images the job deploys beyond postgres, lighthouse, agglayer-contracts and toolbox (see the
             # kurtosis-pre-run action). The stateless executor runs when erigon_strict_mode is on,
-            # which is the default: only the cdk-erigon sovereign configs turn it off.
+            # which is the default: only the cdk-erigon sovereign configs turn it off. Every job
+            # deploys the default additional services, which are agglogger and the dashboard; the
+            # cdk node runs on the rollup and validium consensus, op-deployer on the op-reth stack.
             case "${job_name}" in
-              cdk-erigon-rollup|cdk-erigon-validium|anvil-rollup) extra_images="zkevm-prover" ;;
-              besu-*) extra_images="besu" ;;
-              *) extra_images="none" ;;
+              cdk-erigon-rollup|cdk-erigon-validium|anvil-rollup) extra_images="zkevm-prover cdk agglogger agglayer-dashboard" ;;
+              besu-*) extra_images="besu agglogger agglayer-dashboard" ;;
+              op-reth-*) extra_images="op-deployer agglogger agglayer-dashboard" ;;
+              *) extra_images="agglogger agglayer-dashboard" ;;
             esac
             echo "{\"name\": \"$job_name\", \"path\": \"$file_path\", \"extra_images\": \"$extra_images\"}"
           done | jq -s -c '.')
@@ -274,6 +281,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: ${{ matrix.file.extra_images }}
+          save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
         env:
@@ -319,7 +327,8 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: none
+          extra_images: op-deployer agglogger agglayer-dashboard
+          save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/op-succinct/mock-prover.yml .
@@ -407,7 +416,8 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: mongo haproxy
+          extra_images: mongo haproxy op-deployer agglogger bridge-hub agglayer-dev-ui zkevm-bridge-ui
+          save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/additional-services.yml .
@@ -508,7 +518,8 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: none
+          extra_images: op-deployer agglogger agglayer-dashboard
+          save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Deploy local L1 chain
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
@@ -554,6 +565,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: none
+          save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/other/anvil/anvil-l2-rollup.yml .
