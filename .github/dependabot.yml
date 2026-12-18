@@ -21,10 +21,6 @@ updates:
       - "/docker/zkevm-bridge-ui"
     patterns:
       - "*"
-    ignore:
-      # agglayer-contracts.Dockerfile stays on Node 24 (see the comment there).
-      - dependency-name: node
-        update-types: ["version-update:semver-major"]
     multi-ecosystem-group: all-deps
 
   - package-ecosystem: npm
