@@ -144,13 +144,13 @@ DEFAULT_IMAGES = {
     # nginx image configured through a mounted /etc/agglayer-dev-ui/config.json,
     # whose strict schema is rendered by
     # static_files/additional_services/bridge-ui/aggkit-dev-ui-config.json.tmpl.
-    "agglayer_dev_ui_aggkit_image": "ghcr.io/agglayer/agglayer-dev-ui:0.1.2",
+    "agglayer_dev_ui_aggkit_image": "ghcr.io/agglayer/agglayer-dev-ui:0.1.3",
     "agglogger_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglogger:bf1f8c1",
     # Anvil >= v1.5.0 is required: agglayer's settlement task calls
     # eth_getTransactionBySenderAndNonce, which older versions answer with
     # "Method not found" and agglayer then panics.
-    "anvil_image": "ghcr.io/foundry-rs/foundry:v1.10.1",
-    "besu_image": "hyperledger/besu:26.11.3",
+    "anvil_image": "ghcr.io/foundry-rs/foundry:v1.11.0",
+    "besu_image": "hyperledger/besu:26.12.0",
     "bridge_hub_api_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-api:2a71905",
     "bridge_hub_consumer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-consumer:2a71905",
     "bridge_hub_autoclaim_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-autoclaim:2a71905",
@@ -166,7 +166,7 @@ DEFAULT_IMAGES = {
     "geth_image": "ethereum/client-go:v1.17.11",
     "reth_image": "ghcr.io/paradigmxyz/reth:v2.12.1",
     "lighthouse_image": "sigp/lighthouse:v8.3.3",
-    "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.1",
+    "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.2",
     "op_batcher_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-batcher:v1.19.1",
     "op_contract_deployer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/op-deployer:v0.10.2-cdk",
     "op_reth_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
