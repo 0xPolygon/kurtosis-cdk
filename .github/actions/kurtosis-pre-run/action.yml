@@ -85,7 +85,7 @@ runs:
     - name: Install foundry
       uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
       with:
-        version: v1.8.0
+        version: v1.11.0
         cache: false
 
     # Login to registries
@@ -199,7 +199,7 @@ runs:
           "ghcr.io/traefik/traefik:v2.11.62 traefik:v2.11.62"
           "alpine:3.24"
           "badouralix/curl-jq:latest"
-          "protolambda/eth2-val-tools:latest"
+          "ethpandaops/eth2-val-tools:latest"
           "ethpandaops/ethereum-genesis-generator:6.2.13"
           "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
         )
