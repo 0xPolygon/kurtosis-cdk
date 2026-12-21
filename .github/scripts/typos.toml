@@ -3,6 +3,7 @@ extend-ignore-re = [
   "tar caf",
   "git checkout .*",
   "groth16", # zk proof type
+  "676b35b7ba29", # ethereum-package commit prefix
 ]
 
 [default.extend-identifiers]
