@@ -9,8 +9,7 @@ Kurtosis pulls the new tag from Docker Hub, which is rate-limited.
 
 At the refs pinned in kurtosis.yml, fail when:
 - an image of the action's core image list has its repository in ethereum-package's
-  src/package_io/constants.star with another tag (images tagged :latest or pinned by digest
-  are skipped);
+  src/package_io/constants.star with another tag or digest, :latest included;
 - no .star file of ethereum-package or optimism-package uses an image's repository any more,
   but one uses an image with the same name under another repository, whatever the tag or digest
   (e.g. protolambda/eth2-val-tools replaced by ethpandaops/eth2-val-tools). optimism-package is
@@ -37,7 +36,7 @@ ETHEREUM_PACKAGE = "github.com/ethpandaops/ethereum-package"
 OPTIMISM_PACKAGE = "github.com/agglayer/optimism-package"
 TARBALL_URL = "https://codeload.github.com/{repo}/tar.gz/{ref}"
 CONSTANTS = "src/package_io/constants.star"
-KURTOSIS = ("kurtosistech/", "timberio/vector", "traefik")
+KURTOSIS = ("kurtosistech", "timberio/vector", "traefik")
 IMAGE = re.compile(r'"([a-z0-9][a-z0-9._/-]*(?::[A-Za-z0-9._-]+|@sha256:[0-9a-f]{64}))"')
 
 
@@ -98,11 +97,10 @@ def main() -> None:
     errors = []
     for image in pulled_images():
         repo = repository(image)
-        if "@" not in image and not image.endswith(":latest"):
-            for default in constants:
-                if repository(default) == repo and default != image:
-                    errors.append(f"{ACTION} pulls {image}, but ethereum-package@{ethereum_ref[:8]} uses {default}")
-        if repo in used_repositories or repo.startswith(KURTOSIS):
+        for default in constants:
+            if repository(default) == repo and default != image:
+                errors.append(f"{ACTION} pulls {image}, but ethereum-package@{ethereum_ref[:8]} uses {default}")
+        if repo in used_repositories or any(repo == k or repo.startswith(f"{k}/") for k in KURTOSIS):
             continue
         name = repo.rsplit("/", 1)[-1]
         renamed = sorted(used for used in everywhere if repository(used).rsplit("/", 1)[-1] == name)
