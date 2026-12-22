@@ -105,7 +105,14 @@ def get_aggregation_vkey(plan, args):
     result = plan.run_sh(
         description="Read the aggregation vkey of the op-succinct proposer image",
         image=args.get("op_succinct_proposer_image"),
-        run="op-succinct-vkeys > /tmp/vkeys && sed -n 's/^Aggregation Verification Key: //p' /tmp/vkeys | tr -d '\\n'",
+        run=" ".join(
+            [
+                "op-succinct-vkeys > /tmp/vkeys &&",
+                "key=$(sed -n 's/^Aggregation Verification Key: //p' /tmp/vkeys | tr -d '\\n') &&",
+                '[ -n "$key" ] || { echo "No aggregation verification key in the op-succinct-vkeys output" >&2; exit 1; };',
+                'printf %s "$key"',
+            ]
+        ),
     )
     return result.output
 
