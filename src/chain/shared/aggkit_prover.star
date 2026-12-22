@@ -56,7 +56,9 @@ def run(plan, args, contract_setup_addresses, sovereign_contract_setup_addresses
                     "l2_network_id": args["l2_network_id"],
                     "sp1_cluster_endpoint": args["sp1_cluster_endpoint"],
                     "op_succinct_mock": args["op_succinct_mock"],
-                    "op_succinct_aggregation_vkey": args["sp1_aggregation_vkey"],
+                    "op_succinct_aggregation_vkey": op_succinct.get_aggregation_vkey(
+                        plan, args
+                    ),
                     "op_succinct_range_vkey_commitment": args[
                         "sp1_range_vkey_commitment"
                     ],

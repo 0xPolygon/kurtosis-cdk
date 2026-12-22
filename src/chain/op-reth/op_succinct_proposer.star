@@ -99,6 +99,17 @@ def extract_fetch_l2oo_config(plan, args):
     )
 
 
+# aggkit-prover needs the serialised aggregation vkey, not the bytes32 hash of the l2oo config
+# (sp1_aggregation_vkey), which it fails to decode.
+def get_aggregation_vkey(plan, args):
+    result = plan.run_sh(
+        description="Read the aggregation vkey of the op-succinct proposer image",
+        image=args.get("op_succinct_proposer_image"),
+        run="op-succinct-vkeys > /tmp/vkeys && sed -n 's/^Aggregation Verification Key: //p' /tmp/vkeys | tr -d '\\n'",
+    )
+    return result.output
+
+
 def create_evm_sketch_genesis(plan, args):
     parse_evm_sketch_genesis_artifact = plan.render_templates(
         name="parse-evm-sketch-genesis.sh",
