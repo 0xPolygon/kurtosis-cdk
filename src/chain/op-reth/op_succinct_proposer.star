@@ -39,12 +39,12 @@ def run(plan, args):
                 "AGG_PROOF_MODE": args.get("op_succinct_agg_proof_mode"),
                 "L2OO_ADDRESS": args.get("rollup_address"),
                 "OP_SUCCINCT_MOCK": args.get("op_succinct_mock"),
-                "AGGLAYER": args.get(
-                    "op_succinct_agglayer"
-                ),  # agglayer/op-succinct specific.
-                "GRPC_ADDRESS": "0.0.0.0:{}".format(
-                    GRPC_PORT_NUMBER
-                ),  # agglayer/op-succinct specific.
+                # Not read by upstream v4: the agglayer mode is the `agglayer` build feature of the
+                # op-succinct-agglayer image.
+                "AGGLAYER": args.get("op_succinct_agglayer"),
+                # Required by the `agglayer` build feature, see
+                # https://github.com/succinctlabs/op-succinct/blob/v4.11.0/validity/src/env.rs#L101-L106
+                "GRPC_ADDRESS": "0.0.0.0:{}".format(GRPC_PORT_NUMBER),
                 "NETWORK_PRIVATE_KEY": args.get("sp1_prover_key"),
                 "MAX_CONCURRENT_PROOF_REQUESTS": args.get(
                     "op_succinct_max_concurrent_proof_requests"
@@ -64,8 +64,7 @@ def run(plan, args):
                 # "DGF_ADDRESS": "", # Address of the DisputeGameFactory contract. Note: If set, the proposer will create a dispute game with the DisputeGameFactory, rather than the OPSuccinctL2OutputOracle. Compatible with OptimismPortal2.
                 # "LOOP_INTERVAL": 60, # Default: 60. The interval (in seconds) between each iteration of the OP Succinct service.
                 # "SAFE_DB_FALLBACK": False, # Default: false. Whether to fallback to timestamp-based L1 head estimation even though SafeDB is not activated for op-node. When false, proposer will panic if SafeDB is not available. It is by default false since using the fallback mechanism will result in higher proving cost.
-                # Kurtosis CDK specific - required to see logs in the op-succinct-proposer after https://github.com/agglayer/op-succinct/commit/892085405a65a2b1c245beca3dcb9d9f5626af0e commit
-                # Kurtosis CDK specific - https://github.com/agglayer/op-succinct/commit/cffd968bd744cddc262543e1195fdd36110ecf83
+                # Logging, see https://github.com/succinctlabs/op-succinct/blob/v4.11.0/utils/host/src/logger.rs#L54-L55
                 "RUST_LOG": args.get("log_level"),
                 "LOG_FORMAT": args.get("log_format"),
             },
@@ -98,15 +97,6 @@ def extract_fetch_l2oo_config(plan, args):
             )
         ],
     )
-
-
-def get_aggregation_vkey(plan, args):
-    result = plan.run_sh(
-        description="Read the aggregation vkey of the op-succinct proposer image",
-        image=args.get("op_succinct_proposer_image"),
-        run="op-succinct-vkeys > /tmp/vkeys && sed -n 's/^Aggregation Verification Key: //p' /tmp/vkeys | tr -d '\\n'",
-    )
-    return result.output
 
 
 def create_evm_sketch_genesis(plan, args):
