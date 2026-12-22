@@ -55,10 +55,12 @@ runs:
     # Install dependencies
     - name: Install kurtosis
       shell: bash
+      env:
+        INPUT_KURTOSIS_VERSION: ${{ inputs.kurtosis_version }}
       run: |
         echo "deb [trusted=yes] https://sdk.kurtosis.com/kurtosis-cli-release-artifacts/ /" | sudo tee /etc/apt/sources.list.d/kurtosis.list
         sudo apt update
-        sudo apt install -y kurtosis-cli=${{ inputs.kurtosis_version }}
+        sudo apt install -y kurtosis-cli="${INPUT_KURTOSIS_VERSION}"
         kurtosis analytics disable
         # Since 1.21 the engine starts otel + ClickHouse side containers on Docker, and every kurtosis
         # command re-checks them. CI checks logs with `docker logs` and vector still serves
@@ -83,7 +85,7 @@ runs:
     - name: Install foundry
       uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
       with:
-        version: v1.8.0
+        version: v1.11.0
         cache: false
 
     # Login to registries
@@ -105,12 +107,15 @@ runs:
     - name: Detect fork
       id: detect-fork
       shell: bash
+      env:
+        IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+        INPUT_PULL_IMAGES_FROM_GCR: ${{ inputs.pull_images_from_gcr }}
       run: |
         # If running from a fork, fallback to public images.
-        if [[ "${{ github.event.pull_request.head.repo.fork }}" == "true" ]]; then
+        if [[ "${IS_FORK}" == "true" ]]; then
           echo "pull_gcr=false" >> $GITHUB_OUTPUT
         else
-          echo "pull_gcr=${{ inputs.pull_images_from_gcr }}" >> $GITHUB_OUTPUT
+          echo "pull_gcr=${INPUT_PULL_IMAGES_FROM_GCR}" >> $GITHUB_OUTPUT
         fi
 
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -122,7 +127,7 @@ runs:
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       shell: bash
       run: |
-        script_path=$(realpath "${{ github.action_path }}/../../scripts/add-registry-prefix.py")
+        script_path=$(realpath "${GITHUB_ACTION_PATH}/../../scripts/add-registry-prefix.py")
         python3 "${script_path}" --registry-prefix "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/virtual"
 
     - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -182,17 +187,19 @@ runs:
     - name: Pre pull kurtosis core images from GCR
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       shell: bash
+      env:
+        INPUT_KURTOSIS_VERSION: ${{ inputs.kurtosis_version }}
       run: |
         registry="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/virtual"
         images=(
-          "kurtosistech/engine:${{ inputs.kurtosis_version }}"
-          "kurtosistech/core:${{ inputs.kurtosis_version }}"
-          "kurtosistech/files-artifacts-expander:${{ inputs.kurtosis_version }}"
+          "kurtosistech/engine:${INPUT_KURTOSIS_VERSION}"
+          "kurtosistech/core:${INPUT_KURTOSIS_VERSION}"
+          "kurtosistech/files-artifacts-expander:${INPUT_KURTOSIS_VERSION}"
           "timberio/vector:0.45.0-debian"
           "ghcr.io/traefik/traefik:v2.11.62 traefik:v2.11.62"
           "alpine:3.24"
           "badouralix/curl-jq:latest"
-          "protolambda/eth2-val-tools:latest"
+          "ethpandaops/eth2-val-tools:latest"
           "ethpandaops/ethereum-genesis-generator:6.2.13"
           "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
         )

@@ -15,37 +15,43 @@ runs:
     - name: Check if the enclave exists
       id: enclave-check
       shell: bash
+      env:
+        INPUT_ENCLAVE_NAME: ${{ inputs.enclave_name }}
       run: |
-        if kurtosis enclave inspect ${{ inputs.enclave_name }}; then
+        if kurtosis enclave inspect "${INPUT_ENCLAVE_NAME}"; then
           echo "ENCLAVE_EXISTS=true" >> "${GITHUB_OUTPUT}"
-          echo "Enclave ${{ inputs.enclave_name }} exists."
+          echo "Enclave ${INPUT_ENCLAVE_NAME} exists."
         else
           echo "ENCLAVE_EXISTS=false" >> "${GITHUB_OUTPUT}"
-          echo "Enclave ${{ inputs.enclave_name }} does not exist."
+          echo "Enclave ${INPUT_ENCLAVE_NAME} does not exist."
         fi
 
     - name: Dump enclave
       if: steps.enclave-check.outputs.ENCLAVE_EXISTS == 'true'
       shell: bash
-      run: kurtosis enclave dump ${{ inputs.enclave_name }} ./dump
+      env:
+        INPUT_ENCLAVE_NAME: ${{ inputs.enclave_name }}
+      run: kurtosis enclave dump "${INPUT_ENCLAVE_NAME}" ./dump
 
     - name: Generate archive name
       if: steps.enclave-check.outputs.ENCLAVE_EXISTS == 'true'
       id: archive-name
       shell: bash
+      env:
+        INPUT_ARGS_FILENAME: ${{ inputs.args_filename }}
       run: |
-        archive_name="kurtosis_cdk_dump_${{ github.run_id }}"
-        if [[ -z "${{ inputs.args_filename }}" ]]; then
+        archive_name="kurtosis_cdk_dump_${GITHUB_RUN_ID}"
+        if [[ -z "${INPUT_ARGS_FILENAME}" ]]; then
           archive_name+="_without_args"
         else
-          archive_name+="_with_args_${{ inputs.args_filename }}"
+          archive_name+="_with_args_${INPUT_ARGS_FILENAME}"
         fi
         echo "ARCHIVE_NAME=${archive_name}" >> "${GITHUB_OUTPUT}"
         echo "ARCHIVE_NAME=${archive_name}"
 
     - name: Upload enclave dump
       if: steps.enclave-check.outputs.ENCLAVE_EXISTS == 'true'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ steps.archive-name.outputs.ARCHIVE_NAME }}
         path: ./dump
@@ -53,14 +59,16 @@ runs:
     - name: Check for stopped services
       if: steps.enclave-check.outputs.ENCLAVE_EXISTS == 'true'
       shell: bash
+      env:
+        INPUT_ENCLAVE_NAME: ${{ inputs.enclave_name }}
       run: |
-        stopped_services="$(kurtosis enclave inspect "${{ inputs.enclave_name }}" | grep STOPPED | grep -v "bridge-spammer" || true)"
+        stopped_services="$(kurtosis enclave inspect "${INPUT_ENCLAVE_NAME}" | grep STOPPED | grep -v "bridge-spammer" || true)"
         if [[ -n "${stopped_services}" ]]; then
           echo "❌ It looks like there is at least one stopped service in the enclave... Something must have halted..."
           echo "${stopped_services}"
           echo
 
-          kurtosis enclave inspect "${{ inputs.enclave_name }}" --full-uuids | grep STOPPED | grep -v "bridge-spammer" | awk '{print $2 "--" $1}' |
+          kurtosis enclave inspect "${INPUT_ENCLAVE_NAME}" --full-uuids | grep STOPPED | grep -v "bridge-spammer" | awk '{print $2 "--" $1}' |
             while read -r container; do
               echo "Printing logs for ${container}"
               echo "::warning title=${container}::Service stopped"
@@ -76,10 +84,12 @@ runs:
     - name: Check for errors in service logs
       if: steps.enclave-check.outputs.ENCLAVE_EXISTS == 'true'
       shell: bash
+      env:
+        INPUT_ENCLAVE_NAME: ${{ inputs.enclave_name }}
       run: |
         max_lines=50
         max_line_length=500
-        kurtosis enclave inspect "${{ inputs.enclave_name }}" --full-uuids | grep RUNNING | grep -v "Status:" | awk '{print $2 "--" $1}' |
+        kurtosis enclave inspect "${INPUT_ENCLAVE_NAME}" --full-uuids | grep RUNNING | grep -v "Status:" | awk '{print $2 "--" $1}' |
           while read -r container; do
             # The rpc fuzzers log every fuzzed request with its (often huge) result and expected
             # failures, so their logs always match and can flood the job log for tens of minutes.

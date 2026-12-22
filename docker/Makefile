@@ -31,6 +31,7 @@ build-agglayer-dev-ui: ## Build agglayer-dev-ui image
 
 ##@ Push
 
+.PHONY: auth
 auth: ## Authenticate with Google Cloud Registry
 	gcloud auth login
 	gcloud config set project prj-polygonlabs-devtools-dev

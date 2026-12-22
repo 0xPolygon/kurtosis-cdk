@@ -23,11 +23,15 @@ runs:
 
     - name: Copy tests into test runners
       shell: bash
+      env:
+        INPUT_SERVICES: ${{ inputs.services }}
+        INPUT_ENCLAVE_NAME: ${{ inputs.enclave_name }}
       run: |
         set -euo pipefail
-        for service in ${{ inputs.services }}; do
-          uuid=$(kurtosis service inspect "${{ inputs.enclave_name }}" "${service}" --full-uuid | awk '/^UUID:/ {print $2}')
-          [[ -n "${uuid}" ]] || { echo "No service ${service} in ${{ inputs.enclave_name }}"; exit 1; }
+        # shellcheck disable=SC2086 # a space-separated list, split on purpose.
+        for service in ${INPUT_SERVICES}; do
+          uuid=$(kurtosis service inspect "${INPUT_ENCLAVE_NAME}" "${service}" --full-uuid | awk '/^UUID:/ {print $2}')
+          [[ -n "${uuid}" ]] || { echo "No service ${service} in ${INPUT_ENCLAVE_NAME}"; exit 1; }
           container="${service}--${uuid}"
           # Empty it first so files the pinned ref dropped don't survive from the image.
           docker exec "${container}" find /opt/e2e -mindepth 1 -delete
