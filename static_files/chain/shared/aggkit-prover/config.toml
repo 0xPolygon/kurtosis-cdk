@@ -28,10 +28,12 @@ polygon-rollup-manager = "{{ .rollup_manager_address }}"
 global-exit-root-manager-v2-sovereign-chain = "{{ .global_exit_root_address }}"
 evm-sketch-genesis = "/etc/aggkit-prover/evm-sketch-genesis.json" # TODO: The order of deployment is important for this json file to exist at the time of populating this config file.
 
+{{ if not .aggkit_legacy }}
 # The vkeys of the deployed op-succinct proposer, instead of the ones embedded in aggkit-prover.
 [aggchain-proof-service.op-succinct]
 aggregation-vkey = "{{ .op_succinct_aggregation_vkey }}"
 range-vkey-commitment = "{{ .op_succinct_range_vkey_commitment }}"
+{{ end }}
 
 [aggchain-proof-service.proposer-service]
 l1-rpc-endpoint = "{{ .l1_rpc_url }}"

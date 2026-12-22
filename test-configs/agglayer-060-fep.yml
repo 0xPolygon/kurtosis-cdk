@@ -2,7 +2,7 @@
 #
 # Based on .github/tests/op-succinct/mock-prover.yml (the CI-verified fast FEP path). FEP adds
 # the op-succinct-proposer-001 and aggkit-prover-001 services and uses the default aggkit
-# (0.10.0-rc7) + aggkit-prover (2.1.0) + op-succinct-proposer (v3.10.0), which emit the SP1 v6
+# (0.12.0-rc5) + aggkit-prover (2.3.0) + op-succinct-proposer (v4.11.0), which emit the SP1 v6
 # aggchain proofs required by agglayer 0.6.0. The mock prover avoids needing a real SP1 network key.
 #
 # Launch:
