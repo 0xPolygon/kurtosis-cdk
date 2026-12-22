@@ -172,11 +172,9 @@ DEFAULT_IMAGES = {
     "op_reth_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
     "op_node_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
     "op_proposer_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-proposer:v1.18.0",
-    # Pinned to v3.10.0: aggkit-prover 2.2.x/2.3.x embed the op-succinct-elfs from this
-    # version, and it hard-fails at startup if the aggregation vkey baked into the
-    # AggchainFEP contract (via fetch-l2oo-config, taken from this image) does not
-    # match its own. Bump both together once a newer aggkit-prover ships.
-    "op_succinct_proposer_image": "ghcr.io/agglayer/op-succinct/op-succinct-agglayer:v3.10.0-agglayer",
+    # aggkit-prover embeds the op-succinct v3.10.0 vkeys; it gets this image's vkeys
+    # through its config overrides (see aggkit_prover.star).
+    "op_succinct_proposer_image": "ghcr.io/succinctlabs/op-succinct/op-succinct-agglayer:v4.11.0",
     "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.10",
     "test_runner_image": "ghcr.io/agglayer/e2e:dda31ee",
     "cdk_data_availability_image": "ghcr.io/0xpolygon/cdk-data-availability:0.0.13",
@@ -186,12 +184,3 @@ DEFAULT_IMAGES = {
     "zkevm_pool_manager_image": "ghcr.io/0xpolygon/zkevm-pool-manager:0.1.3",
     "zkevm_prover_image": "hermeznetwork/zkevm-prover:v8.0.0-RC16-fork.12",
 }
-
-# op-node image used by default when OP Succinct is deployed. op-node v1.19.6 and later
-# no longer return `cross_unsafe_l2` from `optimism_syncStatus`, which the OP Succinct
-# proposer (v3.10.0) still requires, so every range proof fails. Move this to the
-# default op-node image once the proposer image is bumped to a release that tolerates
-# the missing field.
-OP_SUCCINCT_OP_NODE_IMAGE = (
-    "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.19.5"
-)

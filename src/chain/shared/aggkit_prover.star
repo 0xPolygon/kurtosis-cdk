@@ -44,7 +44,7 @@ def run(plan, args, contract_setup_addresses, sovereign_contract_setup_addresses
                     "global_exit_root_address": sovereign_contract_setup_addresses[
                         "sovereign_ger_proxy_addr"
                     ],  # TODO: Check if it's the right address - is it the L2 sovereign global exit root address ?
-                    # TODO: For op-succinct, agglayer/op-succinct is currently on the golang version. This might change if we move to the rust version.
+                    # gRPC endpoint of the op-succinct proposer (GRPC_ADDRESS of the upstream `agglayer` build).
                     "proposer_url": "http://op-succinct-proposer{}:{}".format(
                         args["deployment_suffix"],
                         op_succinct.GRPC_PORT_NUMBER,
@@ -56,6 +56,12 @@ def run(plan, args, contract_setup_addresses, sovereign_contract_setup_addresses
                     "l2_network_id": args["l2_network_id"],
                     "sp1_cluster_endpoint": args["sp1_cluster_endpoint"],
                     "op_succinct_mock": args["op_succinct_mock"],
+                    "op_succinct_aggregation_vkey": op_succinct.get_aggregation_vkey(
+                        plan, args
+                    ),
+                    "op_succinct_range_vkey_commitment": args[
+                        "sp1_range_vkey_commitment"
+                    ],
                     "aggkit_legacy": aggkit_legacy,
                 },
             )
