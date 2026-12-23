@@ -2,7 +2,7 @@
 
 ## Publishing
 
-`agglayer-contracts` and `toolbox` are published to GHCR as `ghcr.io/0xpolygon/kurtosis-cdk-<image>`, with the tags set in the [Makefile](Makefile), by the `publish-images` workflow: run it from the Actions tab (`workflow_dispatch`, one image or `all`). It refuses to overwrite a tag that is already published, so bump the tag in the Makefile first. A new GHCR package is private until someone with admin rights on the 0xPolygon organisation makes it public in its package settings; Kurtosis cannot pull it before that.
+`agglayer-contracts` and `toolbox` are published to GHCR as `ghcr.io/0xpolygon/kurtosis-cdk-<image>`, with the tags set in the [Makefile](Makefile), by the `publish-images` workflow: run it from the Actions tab (`workflow_dispatch`, one image or `all`). It refuses to overwrite a tag that is already published, so bump the tag in the Makefile first. The publish job runs in the `publish-images` environment: it starts only once a required reviewer of that environment approves the run (Actions tab, the run, Review deployments). A new GHCR package is private until someone with admin rights on the 0xPolygon organisation makes it public in its package settings; Kurtosis cannot pull it before that.
 
 The other images are still pushed by hand to the Google Cloud registry:
 
