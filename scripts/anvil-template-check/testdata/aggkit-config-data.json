@@ -89,7 +89,7 @@
     "port": 5432,
     "user": "dac_user"
   },
-  "db_image": "postgres:17.6",
+  "db_image": "postgres:17.12",
   "deploy_agglayer": true,
   "deployment_suffix": "-001",
   "enable_aggkit_claim_sponsor": false,
@@ -100,7 +100,7 @@
   "gas_token_address": "0x0000000000000000000000000000000000000000",
   "gas_token_enabled": false,
   "gas_token_network": 0,
-  "geth_image": "ethereum/client-go:v1.17.5",
+  "geth_image": "ethereum/client-go:v1.17.12",
   "l1_additional_services": [],
   "l1_anvil_block_time": 1,
   "l1_anvil_slots_in_epoch": 1,
@@ -163,7 +163,7 @@
     "erigon-sequencer": false
   },
   "mitm_rpc_url": {},
-  "mongodb_image": "mongo:7.0.29",
+  "mongodb_image": "mongo:7.0.50",
   "op_batcher_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-batcher:v1.16.12",
   "op_cl_rpc_url": "http://l2-anvil-001:8545",
   "op_contract_deployer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/op-deployer:v0.7.1-cdk",

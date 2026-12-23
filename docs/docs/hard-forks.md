@@ -27,7 +27,7 @@ Fork epochs are the ethereum-package `minimal` preset defaults, overridden in [`
 Checked against:
 
 - [ethereum-package 676b35b7ba29](https://github.com/ethpandaops/ethereum-package/blob/676b35b7ba2948121387b3793fb0464d76c5b5c1/src/package_io/input_parser.star)
-- [geth v1.17.11](https://github.com/ethereum/go-ethereum/blob/v1.17.11/params/config.go)
+- [geth v1.17.12](https://github.com/ethereum/go-ethereum/blob/v1.17.12/params/config.go)
 - [lighthouse v8.3.3](https://github.com/sigp/lighthouse/blob/v8.3.3/common/eth2_network_config/built_in_network_configs/mainnet/config.yaml)
 
 Not enabled on devnet and not scheduled on testnet or mainnet: `heze`, `bpo_3`, `bpo_4`, `bpo_5`.

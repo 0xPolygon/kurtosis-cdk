@@ -150,7 +150,7 @@ DEFAULT_IMAGES = {
     # eth_getTransactionBySenderAndNonce, which older versions answer with
     # "Method not found" and agglayer then panics.
     "anvil_image": "ghcr.io/foundry-rs/foundry:v1.11.0",
-    "besu_image": "hyperledger/besu:26.12.0",
+    "besu_image": "hyperledger/besu:26.12.1",
     "bridge_hub_api_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-api:2a71905",
     "bridge_hub_consumer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-consumer:2a71905",
     "bridge_hub_autoclaim_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-autoclaim:2a71905",
@@ -161,9 +161,9 @@ DEFAULT_IMAGES = {
     "cdk_erigon_sovereign_image": "ghcr.io/0xpolygon/cdk-erigon:v2.65.0-RC3",
     # cdk 0.5.4 patched to use node-reported L1 block hashes (go-ethereum 1.15 does not hash Amsterdam headers).
     "cdk_node_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/cdk:v0.5.4-cdk-amsterdam",
-    "db_image": "postgres:17.6",
-    "mongodb_image": "mongo:7.0.29",
-    "geth_image": "ethereum/client-go:v1.17.11",
+    "db_image": "postgres:17.12",
+    "mongodb_image": "mongo:7.0.50",
+    "geth_image": "ethereum/client-go:v1.17.12",
     "reth_image": "ghcr.io/paradigmxyz/reth:v2.12.1",
     "lighthouse_image": "sigp/lighthouse:v8.3.3",
     "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.2",
