@@ -23,9 +23,18 @@ inputs:
       Package images to pre-pull on top of the ones every job uses (postgres and lighthouse):
       "all" (default) pulls every package image, "none" only those, otherwise a whitespace-separated
       list of substrings matched against the image names (e.g. "besu mongo zkevm-prover"). A job
-      must list every other package image it deploys, or it pulls it from Docker Hub at run time.
+      must list every other package image it deploys, or it pulls it from Docker Hub at run time. The
+      same substrings select the optional public images (op-deployer, cdk, agglogger, bridge-hub,
+      agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard), matched against the name before the tag.
     required: false
     default: all
+  save_cache:
+    description: >-
+      Whether to save the pre-pulled images to the Actions cache when no entry exists for this image
+      set, "true" or "false". Only the default branch should, so that pull requests restore the entry
+      without filling the repository's cache quota.
+    required: false
+    default: "false"
   gcp_workload_identity_provider:
     description: >-
       Workload identity provider used to authenticate to Google Cloud when pulling images from GCR.
@@ -141,56 +150,24 @@ runs:
       shell: bash
       run: gcloud auth configure-docker europe-west2-docker.pkg.dev
 
-    - name: Pre pull package images from GCR
+    # The images of a job are the package images it deploys, the kurtosis core images and the public
+    # images (agglayer-contracts and toolbox for every job, the others when listed in extra_images).
+    # They are written to one list per kind, and the hash of the lists keys the image cache.
+    - name: List images to pre pull
+      id: images
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       shell: bash
       env:
         EXTRA_IMAGES: ${{ inputs.extra_images }}
-      run: |
-        # The Artifact Registry mirror intermittently 404s a layer blob of an entry built from a
-        # mutable tag (e.g. virtual/haproxy:3.2-bookworm) even though the digest exists upstream on
-        # Docker Hub, which fails the whole job. The mirror cannot be repaired from CI, so retry
-        # each pull a bounded number of times; a transient failure then succeeds on a later attempt.
-        pull_with_retry() {
-          local image="$1" attempt
-          for attempt in 1 2 3; do
-            docker pull "${image}" && return 0
-            echo "::warning::docker pull ${image} failed (attempt ${attempt}/3)"
-            if ((attempt < 3)); then
-              sleep 5
-            fi
-          done
-          echo "::error::docker pull ${image} failed after 3 attempts"
-          return 1
-        }
-        export -f pull_with_retry
-        # -P 8 keeps the original parallelism; the wrapper exits non-zero once an image runs out of
-        # attempts, so xargs still fails the step (123) instead of silently dropping that image.
-        # Pull only the images the job deploys: the ones every job uses, plus the extra_images ones.
-        # An extra image that matches nothing is a typo or a stale entry: fail rather than skip it.
-        if [[ "${EXTRA_IMAGES}" == "all" ]]; then
-          cp modified-images.txt images-to-pull.txt
-        else
-          grep -E '/(postgres|sigp/lighthouse):' modified-images.txt > images-to-pull.txt || true
-          for name in ${EXTRA_IMAGES}; do
-            [[ "${name}" == "none" ]] && continue
-            grep -F -- "${name}" modified-images.txt >> images-to-pull.txt || {
-              echo "::error::extra_images entry '${name}' matches no package image"
-              exit 1
-            }
-          done
-          sort -u -o images-to-pull.txt images-to-pull.txt
-        fi
-        cat images-to-pull.txt
-        xargs -n 1 -P 8 bash -c 'pull_with_retry "$@"' _ < images-to-pull.txt
-
-    - name: Pre pull kurtosis core images from GCR
-      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
-      shell: bash
-      env:
         INPUT_KURTOSIS_VERSION: ${{ inputs.kurtosis_version }}
       run: |
         registry="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/virtual"
+        public="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public"
+        dir="${RUNNER_TEMP}/images"
+        mkdir -p "${dir}"
+
+        # Core images: "<ghcr.io image> <local name>" entries are pulled straight from ghcr.io, which
+        # carries linux/amd64 for them, and tagged back to the name the engine looks up.
         images=(
           "kurtosistech/engine:${INPUT_KURTOSIS_VERSION}"
           "kurtosistech/core:${INPUT_KURTOSIS_VERSION}"
@@ -203,50 +180,104 @@ runs:
           "ethpandaops/ethereum-genesis-generator:6.2.13"
           "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
         )
-        # Same transient Artifact Registry blob 404 as the package images step above; retry each
-        # pull a bounded number of times before treating the image as genuinely unavailable.
-        pull_with_retry() {
-          local image="$1" attempt
-          for attempt in 1 2 3; do
-            docker pull "${image}" && return 0
-            echo "::warning::docker pull ${image} failed (attempt ${attempt}/3)"
-            if ((attempt < 3)); then
-              sleep 5
-            fi
-          done
-          echo "::error::docker pull ${image} failed after 3 attempts"
-          return 1
-        }
-        # Pull in parallel as before, but wait on every pid explicitly: a bare `wait` returns 0 even
-        # when a background pull failed, which would hide the failure.
-        pids=()
+        : > "${dir}/core.txt"
         for image in "${images[@]}"; do
-          (
-            # "<ghcr.io image> <local name>": pulled straight from ghcr.io, which carries
-            # linux/amd64 for it, and tagged back to the name the engine looks up.
-            if [[ "${image}" == ghcr.io/* ]]; then
-              read -r source alias <<< "${image}"
-              pull_with_retry "${source}" || exit 1
-              docker tag "${source}" "${alias}"
-              exit 0
-            fi
-            pull_with_retry "${registry}/${image}" || exit 1
+          if [[ "${image}" == ghcr.io/* ]]; then
+            echo "${image}" >> "${dir}/core.txt"
+          elif [[ "${image}" == *@sha256:* ]]; then
             # Docker refuses to create a tag whose reference carries a digest, and a digest-pinned
             # image is already addressed by its digest downstream, so there is no alias to create.
-            if [[ "${image}" != *@sha256:* ]]; then
-              docker tag "${registry}/${image}" "${image}"
+            echo "${registry}/${image}" >> "${dir}/core.txt"
+          else
+            echo "${registry}/${image} ${image}" >> "${dir}/core.txt"
+          fi
+        done
+
+        # Public images, from the image names the package pins. Optional ones are matched against
+        # the part after /public/ up to the tag, so that "cdk" does not match op-deployer:...-cdk.
+        # The files come from the action's own checkout: a consumer such as agglayer/e2e checks
+        # kurtosis-cdk out into a subfolder, so the job's working directory has no src/.
+        root=$(realpath "${GITHUB_ACTION_PATH}/../../..")
+        grep -rhoE "${public}/[a-z0-9./-]+:[A-Za-z0-9._-]+" \
+          "${root}/src/package_io/constants.star" "${root}/src/additional_services/agglayer_dashboard.star" \
+          | sort -u > "${dir}/public-all.txt"
+        grep -E '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" > "${dir}/public.txt"
+        grep -vE '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" \
+          | sed -E "s#^${public}/([^:]+):.*#\1 &#" > "${dir}/optional.txt"
+
+        # Pull only the images the job deploys: the ones every job uses, plus the extra_images ones.
+        # An extra image that matches nothing is a typo or a stale entry: fail rather than skip it.
+        if [[ "${EXTRA_IMAGES}" == "all" ]]; then
+          cp modified-images.txt "${dir}/package.txt"
+          cut -d ' ' -f 2 "${dir}/optional.txt" >> "${dir}/public.txt"
+        else
+          grep -E '/(postgres|sigp/lighthouse):' modified-images.txt > "${dir}/package.txt" || true
+          for name in ${EXTRA_IMAGES}; do
+            [[ "${name}" == "none" ]] && continue
+            matched=0
+            if grep -F -- "${name}" modified-images.txt >> "${dir}/package.txt"; then
+              matched=1
             fi
-          ) &
-          pids+=($!)
-        done
-        failed=0
-        for pid in "${pids[@]}"; do
-          wait "${pid}" || failed=1
-        done
-        if ((failed)); then
-          echo "::error::One or more kurtosis core images could not be pulled"
-          exit 1
+            if awk -v name="${name}" 'index($1, name) { print $2; found = 1 } END { exit !found }' \
+              "${dir}/optional.txt" >> "${dir}/public.txt"; then
+              matched=1
+            fi
+            if ((matched == 0)); then
+              echo "::error::extra_images entry '${name}' matches no package or public image"
+              exit 1
+            fi
+          done
         fi
+        for list in package core public; do
+          sort -u -o "${dir}/${list}.txt" "${dir}/${list}.txt"
+        done
+        cat "${dir}"/package.txt "${dir}"/core.txt "${dir}"/public.txt
+
+        hash=$(cat "${dir}"/package.txt "${dir}"/core.txt "${dir}"/public.txt \
+          <(echo "kurtosis ${INPUT_KURTOSIS_VERSION}") | sha256sum | cut -d ' ' -f 1)
+        echo "key=docker-images-v1-${RUNNER_OS}-${RUNNER_ARCH}-${hash}" >> "${GITHUB_OUTPUT}"
+
+    # Exact key only: an entry of another image set would hold the wrong images.
+    - name: Restore image cache
+      id: image-cache
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/images/tars
+        key: ${{ steps.images.outputs.key }}
+
+    - name: Load cached images
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && steps.image-cache.outputs.cache-hit == 'true' }}
+      shell: bash
+      env:
+        IMAGE_DIR: ${{ runner.temp }}/images
+      run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" load
+
+    # Skips the images already loaded and pulls the rest, through the Artifact Registry mirror.
+    - name: Pre pull images from GCR
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
+      shell: bash
+      env:
+        IMAGE_DIR: ${{ runner.temp }}/images
+      run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" pull
+
+    # An entry is written once per image set: a hit is never saved again. The save failing must not
+    # fail the job, whose images are already pulled.
+    - name: Save images
+      id: save-images
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.image-cache.outputs.cache-hit != 'true' }}
+      continue-on-error: true
+      shell: bash
+      env:
+        IMAGE_DIR: ${{ runner.temp }}/images
+      run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" save
+
+    - name: Save image cache
+      if: ${{ steps.save-images.outcome == 'success' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/images/tars
+        key: ${{ steps.images.outputs.key }}
 
     - name: Display docker images
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
