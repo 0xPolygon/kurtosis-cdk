@@ -4,7 +4,9 @@ TOOLBOX_IMAGE_NAME := toolbox:0.0.14
 ZKEVM_BRIDGE_UI_IMAGE_NAME := zkevm-bridge-ui:3f1a3a0
 AGGLAYER_DEV_UI_IMAGE_NAME := agglayer-dev-ui:844bfbc
 
-# GCR registry
+# Registries: agglayer-contracts and toolbox are published to GHCR by the publish-images workflow,
+# the UI images still go to the GCR registry by hand.
+GHCR_PREFIX := ghcr.io/0xpolygon/kurtosis-cdk-
 GCR_REGISTRY := europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public
 
 .PHONY: help
@@ -38,14 +40,22 @@ auth: ## Authenticate with Google Cloud Registry
 	gcloud auth configure-docker europe-west2-docker.pkg.dev
 
 .PHONY: push-agglayer-contracts
-push-agglayer-contracts: ## Push agglayer contracts image to GCR
-	docker tag $(AGGLAYER_CONTRACTS_IMAGE_NAME) $(GCR_REGISTRY)/$(AGGLAYER_CONTRACTS_IMAGE_NAME)
-	docker push $(GCR_REGISTRY)/$(AGGLAYER_CONTRACTS_IMAGE_NAME)
+push-agglayer-contracts: ## Push agglayer contracts image to GHCR
+	docker tag $(AGGLAYER_CONTRACTS_IMAGE_NAME) $(GHCR_PREFIX)$(AGGLAYER_CONTRACTS_IMAGE_NAME)
+	docker push $(GHCR_PREFIX)$(AGGLAYER_CONTRACTS_IMAGE_NAME)
 
 .PHONY: push-toolbox
-push-toolbox: ## Push toolbox image to GCR
-	docker tag $(TOOLBOX_IMAGE_NAME) $(GCR_REGISTRY)/$(TOOLBOX_IMAGE_NAME)
-	docker push $(GCR_REGISTRY)/$(TOOLBOX_IMAGE_NAME)
+push-toolbox: ## Push toolbox image to GHCR
+	docker tag $(TOOLBOX_IMAGE_NAME) $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME)
+	docker push $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME)
+
+.PHONY: ghcr-ref-agglayer-contracts
+ghcr-ref-agglayer-contracts: ## Print the GHCR reference of the agglayer contracts image
+	@echo $(GHCR_PREFIX)$(AGGLAYER_CONTRACTS_IMAGE_NAME)
+
+.PHONY: ghcr-ref-toolbox
+ghcr-ref-toolbox: ## Print the GHCR reference of the toolbox image
+	@echo $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME)
 
 .PHONY: push-zkevm-bridge-ui
 push-zkevm-bridge-ui: ## Push zkevm-bridge-ui image to GCR
