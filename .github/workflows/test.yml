@@ -26,6 +26,24 @@ env:
   KURTOSIS_TEST_VERSION: v0.0.11
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          github_token: ${{ github.token }}
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -178,7 +196,8 @@ jobs:
         run: ./scripts/anvil-template-check/check.sh
 
   run-without-args:
-    needs: [lint, unit]
+    needs: [lint, unit, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -215,7 +234,8 @@ jobs:
           enclave_name: ${{ env.ENCLAVE_NAME }}
 
   list-ymls:
-    needs: [lint, unit]
+    needs: [lint, unit, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
@@ -255,7 +275,8 @@ jobs:
           echo "${matrix}" | jq
 
   run-with-args:
-    needs: [lint, unit, list-ymls]
+    needs: [lint, unit, changes, list-ymls]
+    if: needs.changes.outputs.code == 'true'
     name: run-with-${{ matrix.file.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -304,7 +325,8 @@ jobs:
           args_filename: ${{ matrix.file.name }}
 
   run-with-op-succinct:
-    needs: [lint, unit]
+    needs: [lint, unit, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     # FEP settlement is slow/resource-bound; the L2->L1 bridge claim waits up to 60m (on top of the
     # optimistic-mode cert wait), so give the job headroom over deploy + monitor + both bats suites.
@@ -394,7 +416,8 @@ jobs:
           args_filename: cdk-op-reth-succinct
 
   run-with-additional-services:
-    needs: [lint, unit]
+    needs: [lint, unit, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -495,7 +518,8 @@ jobs:
           args_filename: additional-services
 
   run-with-external-l1:
-    needs: [lint, unit]
+    needs: [lint, unit, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -540,7 +564,8 @@ jobs:
   # bridge-service client, which requests the zkevm-bridge-service REST shape, while the
   # aggkit bridge only serves /bridge/v1/... routes.
   run-with-anvil-l2:
-    needs: [lint, unit]
+    needs: [lint, unit, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -625,3 +650,27 @@ jobs:
         with:
           enclave_name: ${{ env.ENCLAVE_NAME }}
           args_filename: anvil-l2-rollup
+
+  # Check to require in the branch protection for this workflow's deploy jobs:
+  # they are skipped on pull requests that cannot affect the package, and a
+  # skipped matrix job never reports the per-entry names
+  # (run-with-cdk-erigon-rollup...) that a required check would wait for.
+  deploy-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    permissions: {}
+    needs:
+      - changes
+      - list-ymls
+      - run-without-args
+      - run-with-args
+      - run-with-op-succinct
+      - run-with-additional-services
+      - run-with-external-l1
+      - run-with-anvil-l2
+    steps:
+      - name: Fail if a job failed or was cancelled
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e '[.[].result] | any(. == "failure" or . == "cancelled") | not' <<< "$NEEDS"
