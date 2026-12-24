@@ -1,0 +1,56 @@
+name: changes
+description: |
+  Tell whether the change can affect what the package deploys, so that the
+  test workflow skips its devnet jobs on changes that cannot affect them.
+  Outside a pull request (push, schedule, dispatch) it always answers true.
+  Needs `pull-requests: read` on the calling job.
+
+inputs:
+  github_token:
+    description: Token used to list the files of the pull request.
+    required: true
+
+outputs:
+  code:
+    description: '"true" when a file that affects the devnets changed, "false" otherwise.'
+    value: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+
+runs:
+  using: composite
+  steps:
+    - id: filter
+      if: github.event_name == 'pull_request'
+      uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+      with:
+        token: ${{ inputs.github_token }}
+        # `every`: a file counts only if it matches all the rules, i.e. it is
+        # not excluded below. This lists what is safe to skip, not what must
+        # run: a path that is not listed (new directory, new file type) runs
+        # the devnets, so a forgotten entry costs CI minutes instead of hiding
+        # a regression. Markdown is skipped at the top level only: one under
+        # src/ or static_files/ may be read by the package. docker/ builds
+        # images the package only pulls by pinned tag, snapshot/ has its own
+        # workflow, and test-configs/ and params-aggkit-*.yml are only read by
+        # manual or snapshot runs.
+        predicate-quantifier: every
+        filters: |
+          code:
+            - '**'
+            - '!*.md'
+            - '!docs/**'
+            - '!.claude/**'
+            - '!docker/**'
+            - '!snapshot/**'
+            - '!test-configs/**'
+            - '!params-aggkit-*.yml'
+            - '!scripts/version-matrix/**'
+            - '!scripts/anvil-template-check/**'
+            - '!.github/workflows/!(test).y*ml'
+            - '!.github/ISSUE_TEMPLATE/**'
+            - '!.github/CODEOWNERS'
+            - '!.github/dependabot.yml'
+            - '!.github/issue-labeler.yml'
+            - '!.github/pull_request_template.md'
+            - '!LICENSE-*'
+            - '!kurtosis-package-icon.png'
+            - '!.gitignore'

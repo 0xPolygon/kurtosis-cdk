@@ -7,6 +7,8 @@ AGGLAYER_DEV_UI_IMAGE_NAME := agglayer-dev-ui:844bfbc
 # Registries: agglayer-contracts and toolbox are published to GHCR by the publish-images workflow,
 # the UI images still go to the GCR registry by hand.
 GHCR_PREFIX := ghcr.io/0xpolygon/kurtosis-cdk-
+# Links the GHCR packages to this repository.
+GHCR_SOURCE_LABEL := org.opencontainers.image.source=https://github.com/0xPolygon/kurtosis-cdk
 GCR_REGISTRY := europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public
 
 .PHONY: help
@@ -48,6 +50,14 @@ push-agglayer-contracts: ## Push agglayer contracts image to GHCR
 push-toolbox: ## Push toolbox image to GHCR
 	docker tag $(TOOLBOX_IMAGE_NAME) $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME)
 	docker push $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME)
+
+.PHONY: publish-agglayer-contracts
+publish-agglayer-contracts: ## Build and push agglayer contracts image to GHCR with BuildKit
+	docker buildx build --push --platform linux/amd64 --label $(GHCR_SOURCE_LABEL) --tag $(GHCR_PREFIX)$(AGGLAYER_CONTRACTS_IMAGE_NAME) --file agglayer-contracts.Dockerfile .
+
+.PHONY: publish-toolbox
+publish-toolbox: ## Build and push toolbox image to GHCR with BuildKit
+	docker buildx build --push --platform linux/amd64 --label $(GHCR_SOURCE_LABEL) --tag $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME) --file toolbox.Dockerfile .
 
 .PHONY: ghcr-ref-agglayer-contracts
 ghcr-ref-agglayer-contracts: ## Print the GHCR reference of the agglayer contracts image
