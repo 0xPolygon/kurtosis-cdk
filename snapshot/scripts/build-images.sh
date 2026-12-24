@@ -584,7 +584,7 @@ fi
 
 # Create Dockerfile
 cat > "$GETH_BUILD_DIR/Dockerfile" << 'EOF'
-FROM ethereum/client-go:v1.16.8
+FROM ethereum/client-go:v1.17.12
 
 # Copy geth datadir
 COPY geth.tar /tmp/geth.tar

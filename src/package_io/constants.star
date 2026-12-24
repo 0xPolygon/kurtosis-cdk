@@ -144,13 +144,13 @@ DEFAULT_IMAGES = {
     # nginx image configured through a mounted /etc/agglayer-dev-ui/config.json,
     # whose strict schema is rendered by
     # static_files/additional_services/bridge-ui/aggkit-dev-ui-config.json.tmpl.
-    "agglayer_dev_ui_aggkit_image": "ghcr.io/agglayer/agglayer-dev-ui:0.1.2",
+    "agglayer_dev_ui_aggkit_image": "ghcr.io/agglayer/agglayer-dev-ui:0.1.3",
     "agglogger_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglogger:bf1f8c1",
     # Anvil >= v1.5.0 is required: agglayer's settlement task calls
     # eth_getTransactionBySenderAndNonce, which older versions answer with
     # "Method not found" and agglayer then panics.
-    "anvil_image": "ghcr.io/foundry-rs/foundry:v1.10.1",
-    "besu_image": "hyperledger/besu:26.11.3",
+    "anvil_image": "ghcr.io/foundry-rs/foundry:v1.11.0",
+    "besu_image": "hyperledger/besu:26.12.1",
     "bridge_hub_api_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-api:2a71905",
     "bridge_hub_consumer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-consumer:2a71905",
     "bridge_hub_autoclaim_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-autoclaim:2a71905",
@@ -161,22 +161,20 @@ DEFAULT_IMAGES = {
     "cdk_erigon_sovereign_image": "ghcr.io/0xpolygon/cdk-erigon:v2.65.0-RC3",
     # cdk 0.5.4 patched to use node-reported L1 block hashes (go-ethereum 1.15 does not hash Amsterdam headers).
     "cdk_node_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/cdk:v0.5.4-cdk-amsterdam",
-    "db_image": "postgres:17.6",
-    "mongodb_image": "mongo:7.0.29",
-    "geth_image": "ethereum/client-go:v1.17.11",
+    "db_image": "postgres:17.12",
+    "mongodb_image": "mongo:7.0.50",
+    "geth_image": "ethereum/client-go:v1.17.12",
     "reth_image": "ghcr.io/paradigmxyz/reth:v2.12.1",
     "lighthouse_image": "sigp/lighthouse:v8.3.3",
-    "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.1",
+    "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.2",
     "op_batcher_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-batcher:v1.19.1",
     "op_contract_deployer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/op-deployer:v0.10.2-cdk",
     "op_reth_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
     "op_node_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
     "op_proposer_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-proposer:v1.18.0",
-    # Pinned to v3.10.0: aggkit-prover 2.2.x/2.3.x embed the op-succinct-elfs from this
-    # version, and it hard-fails at startup if the aggregation vkey baked into the
-    # AggchainFEP contract (via fetch-l2oo-config, taken from this image) does not
-    # match its own. Bump both together once a newer aggkit-prover ships.
-    "op_succinct_proposer_image": "ghcr.io/agglayer/op-succinct/op-succinct-agglayer:v3.10.0-agglayer",
+    # aggkit-prover embeds the op-succinct v3.10.0 vkeys; it gets this image's vkeys
+    # through its config overrides (see aggkit_prover.star).
+    "op_succinct_proposer_image": "ghcr.io/succinctlabs/op-succinct/op-succinct-agglayer:v4.11.0",
     "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.10",
     "test_runner_image": "ghcr.io/agglayer/e2e:dda31ee",
     "cdk_data_availability_image": "ghcr.io/0xpolygon/cdk-data-availability:0.0.13",
@@ -186,12 +184,3 @@ DEFAULT_IMAGES = {
     "zkevm_pool_manager_image": "ghcr.io/0xpolygon/zkevm-pool-manager:0.1.3",
     "zkevm_prover_image": "hermeznetwork/zkevm-prover:v8.0.0-RC16-fork.12",
 }
-
-# op-node image used by default when OP Succinct is deployed. op-node v1.19.6 and later
-# no longer return `cross_unsafe_l2` from `optimism_syncStatus`, which the OP Succinct
-# proposer (v3.10.0) still requires, so every range proof fails. Move this to the
-# default op-node image once the proposer image is bumped to a release that tolerates
-# the missing field.
-OP_SUCCINCT_OP_NODE_IMAGE = (
-    "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.19.5"
-)
