@@ -24,7 +24,7 @@
   "aggkit_public_rest": true,
   "aggkit_version": 0.11,
   "agglayer_admin_port": 4446,
-  "agglayer_contracts_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-contracts:v12.2.3",
+  "agglayer_contracts_image": "ghcr.io/0xpolygon/kurtosis-cdk-agglayer-contracts:v12.2.3-r3",
   "agglayer_dev_ui_aggkit_image": "ghcr.io/agglayer/agglayer-dev-ui:0.1.1",
   "agglayer_dev_ui_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-dev-ui:844bfbc",
   "agglayer_endpoint": "grpc",
