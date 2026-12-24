@@ -1,6 +1,8 @@
 # Builds the images this package maintains in docker/ and publishes them to GHCR
 # (ghcr.io/0xpolygon/kurtosis-cdk-<image>), with the tags pinned in docker/Makefile.
 # A tag that already exists on GHCR is never overwritten: bump it in the Makefile.
+# The publish job waits for a reviewer of the publish-images environment to approve it.
+# No other workflow calls or waits on this one, so a pending approval blocks nothing else.
 
 name: publish-images
 
@@ -26,6 +28,7 @@ concurrency:
 
 jobs:
   publish:
+    environment: publish-images
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
