@@ -46,7 +46,6 @@
   },
   "overrides": {
     "css-what": "^8.1.0",
-    "domutils": "^4.1.2",
     "parse5@^7.0.0": "^8.1.1",
     "postcss-selector-parser": "^7.1.8",
     "serialize-javascript": "^7.1.6",
