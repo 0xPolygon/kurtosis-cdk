@@ -163,7 +163,7 @@ DEFAULT_IMAGES = {
     "mongodb_image": "mongo:7.0.50",
     "geth_image": "ethereum/client-go:v1.17.12",
     "reth_image": "ghcr.io/paradigmxyz/reth:v2.12.1",
-    "lighthouse_image": "sigp/lighthouse:v8.3.3",
+    "lighthouse_image": "sigp/lighthouse:v9.0.0",
     "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.2",
     "op_batcher_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-batcher:v1.19.1",
     "op_contract_deployer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/op-deployer:v0.10.2-cdk",
