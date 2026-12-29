@@ -214,7 +214,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: op-deployer agglogger agglayer-dashboard
-          save_cache: ${{ github.ref == 'refs/heads/main' }}
+          save_cache: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci-cache-images' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" .
@@ -302,7 +302,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: ${{ matrix.file.extra_images }}
-          save_cache: ${{ github.ref == 'refs/heads/main' }}
+          save_cache: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci-cache-images' }}
 
       - name: Kurtosis run
         env:
@@ -350,7 +350,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: op-deployer agglogger agglayer-dashboard
-          save_cache: ${{ github.ref == 'refs/heads/main' }}
+          save_cache: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci-cache-images' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/op-succinct/mock-prover.yml .
@@ -440,7 +440,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: mongo haproxy op-deployer agglogger bridge-hub agglayer-dev-ui zkevm-bridge-ui
-          save_cache: ${{ github.ref == 'refs/heads/main' }}
+          save_cache: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci-cache-images' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/additional-services.yml .
@@ -543,7 +543,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: op-deployer agglogger agglayer-dashboard
-          save_cache: ${{ github.ref == 'refs/heads/main' }}
+          save_cache: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci-cache-images' }}
 
       - name: Deploy local L1 chain
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/external-l1/deploy-local-l1.yml .
@@ -590,7 +590,7 @@ jobs:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
           extra_images: none
-          save_cache: ${{ github.ref == 'refs/heads/main' }}
+          save_cache: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'ci-cache-images' }}
 
       - name: Kurtosis run
         run: kurtosis run --enclave="${ENCLAVE_NAME}" --args-file=./.github/tests/other/anvil/anvil-l2-rollup.yml .
