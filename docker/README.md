@@ -46,10 +46,10 @@ TODO
 
 ### Toolbox
 
-This image contains different tools to interact with blockchains such as `polycli` or `cast`.
+This image contains different tools to interact with blockchains such as `polycli` or `cast`. It is published for `linux/amd64` and `linux/arm64` (status-checker builds from it for both).
 
 ```bash
-image_name="toolbox:0.0.14"
+image_name="toolbox:0.0.15"
 docker build --tag $image_name --file toolbox.Dockerfile .
 ```
 

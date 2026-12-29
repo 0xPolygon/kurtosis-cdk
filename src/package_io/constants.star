@@ -102,7 +102,7 @@ FORK_ID_TO_NAME = {
     13: "banana",
 }
 
-TOOLBOX_IMAGE = "ghcr.io/0xpolygon/kurtosis-cdk-toolbox:0.0.14"
+TOOLBOX_IMAGE = "ghcr.io/0xpolygon/kurtosis-cdk-toolbox:0.0.15"
 
 # Anvil's built-in development mnemonic. The anvil L2 is prefunded from it, and
 # contracts.sh derives its L2 funding key from the same mnemonic.
