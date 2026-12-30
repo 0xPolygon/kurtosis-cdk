@@ -76,6 +76,11 @@ jobs:
           for image in "${images[@]}"; do
             ref=$(make --no-print-directory -C docker "ghcr-ref-${image}")
             if docker manifest inspect "${ref}" > /dev/null 2>&1; then
+              # `all` publishes what is missing; a single image must have a new tag.
+              if [[ "${SELECTED}" == "all" ]]; then
+                echo "::notice::${ref} is already published, skipped"
+                continue
+              fi
               echo "::error::${ref} is already published; bump its tag in docker/Makefile"
               exit 1
             fi
