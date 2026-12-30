@@ -34,6 +34,9 @@ case "$1 $2" in
     ;;
 esac
 case "$1" in
+  load)
+    [[ -n "${FAIL_LOAD:-}" ]] && exit 1
+    ;;
   save)
     while [[ "$1" != "-o" ]]; do shift; done
     echo tar > "$2"
@@ -102,5 +105,13 @@ mkdir -p "${IMAGE_DIR}/tars/base" "${IMAGE_DIR}/tars/extra"
 touch "${IMAGE_DIR}/tars/base/a.tar" "${IMAGE_DIR}/tars/base/b.tar" "${IMAGE_DIR}/tars/extra/c.tar"
 "${script}" load
 [[ "$(grep -c '^load -i' "${DOCKER_LOG}")" -eq 3 ]] || fail "expected 3 loads"
+[[ -z "$(find "${IMAGE_DIR}/tars" -name '*.tar')" ]] || fail "loaded tars left on disk"
+
+# load: a tar that fails to load is kept, and the step still succeeds.
+reset
+mkdir -p "${IMAGE_DIR}/tars/base"
+touch "${IMAGE_DIR}/tars/base/bad.tar"
+FAIL_LOAD=1 "${script}" load > /dev/null
+[[ -f "${IMAGE_DIR}/tars/base/bad.tar" ]] || fail "a tar that failed to load was deleted"
 
 echo "cache-images.sh: all tests passed"

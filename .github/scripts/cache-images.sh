@@ -53,8 +53,9 @@ wait_all() {
 load() {
   local pids=() tar
   shopt -s nullglob
+  # A loaded tar only takes disk space: a later save recreates its folder from the docker store.
   for tar in "${TARS}"/*/*.tar; do
-    docker load -i "${tar}" > /dev/null &
+    { docker load -i "${tar}" > /dev/null && rm -f "${tar}"; } &
     pids+=($!)
   done
   # A tar that does not load is not fatal: the pull step fetches whatever is still missing.
