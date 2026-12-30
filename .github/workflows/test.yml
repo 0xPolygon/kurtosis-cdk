@@ -91,6 +91,11 @@ jobs:
       - name: Verify external package pins
         run: python3 scripts/version-matrix/verify-package-pins.py
 
+      - name: Test the version matrix scripts
+        run: |
+          pip install -r scripts/version-matrix/requirements.txt
+          python3 -m unittest discover scripts/version-matrix
+
       - name: Verify pre-pulled images
         run: python3 .github/scripts/verify-images.py
 

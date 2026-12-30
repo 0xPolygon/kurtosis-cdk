@@ -65,6 +65,7 @@ PINNED_VERSIONS = {
     ("cdk-erigon-zkrollup", "agglayer"): "Only supports agglayer 0.6.0-rc.5 so far.",
     # "additional" holds the EXTRA_IMAGES rows of the default images tables.
     ("additional", "assertoor"): "v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does.",
+    ("additional", "agglayer-e2e"): "agglayer/e2e no longer publishes images; CI overwrites the runner's /opt/e2e with a fresh checkout of the pinned ref.",
 }
 
 
@@ -116,24 +117,42 @@ CORE_PACKAGES = {
 #   commit_repo: repository the commit-sha image tag points into
 #   head:        the image is a build of the commit_repo default branch, so the
 #                latest version is that branch's HEAD
+#   registry:    the image is tagged with commit_repo commit shas, and the latest
+#                version is the newest of those commits with a tag in the image's
+#                registry: only a published image can be bumped to
+#   line:        an official Docker Hub image pinned to a release line, given as its
+#                number of leading version components (postgres 17 is 1, mongo 7.0
+#                is 2): the latest version is the newest tag of that line
+#   source:      `<image>_SOURCE` of docker/Makefile, a git URL pinned to the commit the
+#                image is built from: the deployed version links that commit, for a tag that
+#                names no release or commit
+#   note:        a remark shown after the status, as (pin suffix it is about, text)
 # An image without any of these is listed with no latest version and no status.
 EXTRA_IMAGES = {
-    "db_image": {"name": "postgres"},
-    "mongodb_image": {"name": "mongodb"},
-    "zkevm_bridge_proxy_image": {"name": "haproxy"},
+    "db_image": {"name": "postgres", "line": 1},
+    "mongodb_image": {"name": "mongodb", "line": 2},
+    "zkevm_bridge_proxy_image": {
+        "name": "haproxy", "line": 2,
+        "note": ("-bookworm", "Debian bookworm images are frozen since 2025-08-12: newer 3.2 releases are trixie and alpine only."),
+    },
     "mitm_image": {"name": "mitmproxy", "repo": "mitmproxy/mitmproxy", "tag_prefix": "v"},
-    "test_runner_image": {"name": "e2e-test-runner", "commit_repo": "agglayer/e2e"},
+    "test_runner_image": {"name": "agglayer-e2e", "commit_repo": "agglayer/e2e", "registry": True},
     # Built by publish-images at the pinned commit of commit_repo: a new commit is a new build, so
-    # these are not bumped to the branch HEAD.
-    "agglayer_dev_ui_image": {"name": "agglayer-dev-ui", "commit_repo": "agglayer/agglayer-dev-ui"},
+    # these follow the builds in their registry, not the branch HEAD.
+    "agglayer_dev_ui_image": {"name": "agglayer-dev-ui", "commit_repo": "agglayer/agglayer-dev-ui",
+                              "registry": True},
     "agglayer_dev_ui_aggkit_image": {"name": "agglayer-dev-ui-aggkit", "repo": "agglayer/agglayer-dev-ui",
                                      "tag_prefix": "v"},
     # Built by hand from an internal repository: no upstream signal.
     "agglogger_image": {"name": "agglogger"},
-    "bridge_hub_api_image": {"name": "bridge-hub-api", "commit_repo": "agglayer/agglayer-bridge-hub-api"},
-    "bridge_hub_consumer_image": {"name": "bridge-hub-consumer", "commit_repo": "agglayer/agglayer-bridge-hub-api"},
-    "bridge_hub_autoclaim_image": {"name": "bridge-hub-autoclaim", "commit_repo": "agglayer/agglayer-bridge-hub-api"},
-    "zkevm_bridge_ui_image": {"name": "zkevm-bridge-ui", "commit_repo": "0xPolygon/zkevm-bridge-ui"},
+    "bridge_hub_api_image": {"name": "bridge-hub-api", "commit_repo": "agglayer/agglayer-bridge-hub-api",
+                             "registry": True},
+    "bridge_hub_consumer_image": {"name": "bridge-hub-consumer", "commit_repo": "agglayer/agglayer-bridge-hub-api",
+                                  "registry": True},
+    "bridge_hub_autoclaim_image": {"name": "bridge-hub-autoclaim", "commit_repo": "agglayer/agglayer-bridge-hub-api",
+                                   "registry": True},
+    "zkevm_bridge_ui_image": {"name": "zkevm-bridge-ui", "commit_repo": "0xPolygon/zkevm-bridge-ui",
+                              "registry": True},
     "PROMETHEUS_IMAGE": {"name": "prometheus", "repo": "prometheus/prometheus", "tag_prefix": "v"},
     "GRAFANA_IMAGE": {"name": "grafana", "repo": "grafana/grafana", "tag_prefix": "v"},
     "PANOPTICHAIN_IMAGE": {"name": "panoptichain", "repo": "0xPolygon/panoptichain", "tag_prefix": "v"},
@@ -141,8 +160,9 @@ EXTRA_IMAGES = {
                         "tag_prefix": "master-", "head": True},
     "ERPC_IMAGE": {"name": "erpc", "repo": "erpc/erpc"},
     "BLUTGANG_IMAGE": {"name": "blutgang", "repo": "rainshowerLabs/blutgang", "tag_prefix": "Blutgang-"},
-    # Tagged `v4fixed`: no version to compare.
-    "AGGLAYER_DASHBOARD_IMAGE": {"name": "agglayer-dashboard"},
+    # Tagged `v4fixed`, built from xavier-romero/agglayer-dashboard, which has no tag or release:
+    # no version to compare.
+    "AGGLAYER_DASHBOARD_IMAGE": {"name": "agglayer-dashboard", "source": "agglayer-dashboard"},
 }
 
 # DEFAULT_IMAGES entries left out on purpose, with the reason.
@@ -360,6 +380,17 @@ class VersionMatrixExtractor:
             latest = self._get_latest_release(repo, prefix)
             latest_url = f"https://github.com/{repo}/releases/tag/{prefix}{latest}" if latest else None
             status = self._determine_semver_status(version, latest)
+        elif spec.get("registry"):
+            latest = self._get_newest_published_commit(image, spec["commit_repo"])
+            if latest:
+                latest_url = f"https://github.com/{spec['commit_repo']}/commit/{latest}"
+            status = None if not latest else "up to date" if latest == version else "behind"
+        elif spec.get("line"):
+            latest, status = self._line_latest(tag, spec["line"],
+                                               self._get_docker_hub_tags(image, tag, spec["line"]))
+            version_url = f"https://hub.docker.com/_/{image.split(':')[0]}/tags?name={tag}"
+            if latest:
+                latest_url = f"https://hub.docker.com/_/{image.split(':')[0]}/tags?name={latest}"
         elif spec.get("head"):
             head, _ = self._get_head_version(spec["commit_repo"])
             if head:
@@ -371,14 +402,105 @@ class VersionMatrixExtractor:
             status = None
         if spec.get("commit_repo"):
             version_url = f"https://github.com/{spec['commit_repo']}/commit/{version}"
+        if spec.get("source"):
+            version_url = self._makefile_source_commit_url(spec["source"]) or version_url
         component = ComponentVersion(
             version=version, image=image, latest_version=latest,
             version_source_url=version_url, latest_version_source_url=latest_url,
             status=status, core=False,
         )
+        # A pin on the newest published build stays pinned too: there is no newer image to move to.
         self._apply_pins("additional", {spec["name"]: component},
-                         head_tracked=bool(spec.get("head")))
+                         head_tracked=bool(spec.get("head") or spec.get("registry")))
+        if spec.get("note") and tag.endswith(spec["note"][0]) and not component.pin_reason:
+            component.pin_reason = spec["note"][1]
         return component
+
+    def _makefile_source_commit_url(self, image: str) -> Optional[str]:
+        """Commit URL of the GitHub git context docker/Makefile builds the image from."""
+        makefile = (self.repo_root / "docker" / "Makefile").read_text()
+        match = re.search(rf"^{re.escape(image)}_SOURCE := https://github\.com/(\S+?)\.git\\?#([0-9a-f]{{40}})$",
+                          makefile, re.MULTILINE)
+        return f"https://github.com/{match.group(1)}/commit/{match.group(2)}" if match else None
+
+    def _get_newest_published_commit(self, image: str, repo: str) -> Optional[str]:
+        """Newest commit of repo that has a commit-sha tag in the image's registry.
+
+        Sha tags cannot be ordered from the registry, so they are ordered by the
+        commit date in repo. A tag that is not a commit of repo is ignored.
+        """
+        dated = []
+        for tag in self._get_registry_tags(image):
+            if not re.fullmatch(r"[0-9a-f]{7,40}", tag):
+                continue
+            commit = self._github_get(f"repos/{repo}/commits/{tag}", allow_missing=True)
+            date = (commit or {}).get("commit", {}).get("committer", {}).get("date")
+            if date:
+                dated.append((date, tag))
+        return max(dated)[1] if dated else None
+
+    @staticmethod
+    def _get_registry_tags(image: str) -> List[str]:
+        """Tags of a public image, read anonymously (Docker Registry v2 API)."""
+        host, _, rest = image.partition("/")
+        repository = rest.rsplit(":", 1)[0]
+        headers = {}
+        if host == "ghcr.io":
+            # GHCR hands out an anonymous pull token.
+            token = requests.get(f"https://{host}/token",
+                                 params={"scope": f"repository:{repository}:pull"}, timeout=30)
+            token.raise_for_status()
+            headers["Authorization"] = f"Bearer {token.json()['token']}"
+        # A failure raises, for the same reason as GitHubError.
+        response = requests.get(f"https://{host}/v2/{repository}/tags/list",
+                                params={"n": 1000}, headers=headers, timeout=30)
+        response.raise_for_status()
+        return response.json().get("tags") or []
+
+    @staticmethod
+    def _line_latest(pinned: str, line: int, tags: List[str]) -> tuple:
+        """(latest, status) of an image pinned to a release line, from its tags.
+
+        The line is the pin's first `line` version components, and a variant
+        suffix (`-bookworm`) must match: the latest version is the newest tag of
+        the line in the pin's variant. Prerelease tags (`-rc1`) are not releases.
+        A pin with no more components than the line is a floating tag, always up
+        to date; otherwise it is compared with that newest tag.
+        """
+        match = re.fullmatch(r"(\d+(?:\.\d+)*)(-.+)?", pinned)
+        if not match:
+            return None, None
+        parts, suffix = match.group(1).split("."), match.group(2) or ""
+        prefix = re.escape(".".join(parts[:line]))
+        versions = []
+        for tag in tags:
+            found = re.fullmatch(prefix + r"((?:\.\d+)+)" + re.escape(suffix), tag)
+            if found and not re.search(r"-(rc|alpha|beta|dev)", tag):
+                versions.append(tuple(int(p) for p in tag[:len(tag) - len(suffix)].split(".")))
+        if not versions:
+            return None, None
+        newest = max(versions)
+        latest = ".".join(map(str, newest)) + suffix
+        if len(parts) <= line:
+            return latest, "up to date"
+        return latest, "up to date" if tuple(int(p) for p in parts) >= newest else "behind"
+
+    @staticmethod
+    def _get_docker_hub_tags(image: str, tag: str, line: int) -> List[str]:
+        """Tags of an official Docker Hub image whose name starts with the pin's line."""
+        name = image.split(":")[0]
+        prefix = ".".join(tag.split("-")[0].split(".")[:line])
+        tags = []
+        url = f"https://hub.docker.com/v2/repositories/library/{name}/tags"
+        params = {"page_size": 100, "name": prefix}
+        # A failure raises, for the same reason as GitHubError.
+        while url:
+            response = requests.get(url, params=params, timeout=30)
+            response.raise_for_status()
+            body = response.json()
+            tags += [result["name"] for result in body.get("results", [])]
+            url, params = body.get("next"), None
+        return tags
 
     def _get_latest_release(self, repo: str, tag_prefix: str) -> Optional[str]:
         """Latest stable GitHub release of a repo, without its tag prefix."""

@@ -173,7 +173,7 @@ DEFAULT_IMAGES = {
     # through its config overrides (see aggkit_prover.star).
     "op_succinct_proposer_image": "ghcr.io/succinctlabs/op-succinct/op-succinct-agglayer:v4.11.0",
     "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.12",
-    "test_runner_image": "ghcr.io/agglayer/e2e:dda31ee",
+    "test_runner_image": "ghcr.io/agglayer/e2e:fd85ae9",
     "cdk_data_availability_image": "ghcr.io/0xpolygon/cdk-data-availability:0.0.13",
     "zkevm_bridge_proxy_image": "haproxy:3.2-bookworm",
     "zkevm_bridge_service_image": "ghcr.io/0xpolygon/zkevm-bridge-service:v0.6.4-RC5",
