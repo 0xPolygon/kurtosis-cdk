@@ -26,8 +26,9 @@ inputs:
       must list every other package image it deploys, or it pulls it from Docker Hub at run time. The
       same substrings select the optional images this repository publishes (agglayer-contracts,
       toolbox, op-deployer, cdk, bridge-hub, agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard),
-      matched against the name before the tag. A full ghcr.io/0xpolygon/kurtosis-cdk-... reference is
-      taken as is, for an image the job's args override. These images form the job's extra cache entry.
+      matched against the name before the tag. A full ghcr.io/0xpolygon/kurtosis-cdk-... reference
+      is taken as is, for an image the job's args override. These images form the job's extra cache
+      entry.
     required: false
     default: all
   save_cache:
