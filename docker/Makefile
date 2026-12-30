@@ -4,8 +4,16 @@ TOOLBOX_IMAGE_NAME := toolbox:0.0.15
 ZKEVM_BRIDGE_UI_IMAGE_NAME := zkevm-bridge-ui:3f1a3a0
 AGGLAYER_DEV_UI_IMAGE_NAME := agglayer-dev-ui:844bfbc
 
-# Registries: agglayer-contracts and toolbox are published to GHCR by the publish-images workflow,
-# the UI images still go to the GCR registry by hand.
+# Images copied as is from the GCR public registry to GHCR, until each gets its own build here. The
+# image manifests are unchanged; a single-manifest image comes out wrapped in a one-entry list, so its
+# tag resolves to a new digest. The publish-images workflow runs `make mirror-public-images`.
+MIRRORED_IMAGES := agglayer-dashboard:v4fixed agglayer-dev-ui:844bfbc agglogger:bf1f8c1 \
+	aggkit:v0.5.4-cdk-amsterdam bridge-hub-api:2a71905 bridge-hub-autoclaim:2a71905 \
+	bridge-hub-consumer:2a71905 cdk:v0.5.4-cdk-amsterdam op-deployer:v0.10.2-cdk \
+	zkevm-bridge-ui:3f1a3a0
+
+# Registries: agglayer-contracts and toolbox are built and published to GHCR by the publish-images
+# workflow, which also copies the MIRRORED_IMAGES there from the GCR public registry.
 GHCR_PREFIX := ghcr.io/0xpolygon/kurtosis-cdk-
 # Links the GHCR packages to this repository.
 GHCR_SOURCE_LABEL := org.opencontainers.image.source=https://github.com/0xPolygon/kurtosis-cdk
@@ -58,6 +66,16 @@ publish-agglayer-contracts: ## Build and push agglayer contracts image to GHCR w
 .PHONY: publish-toolbox
 publish-toolbox: ## Build and push toolbox image to GHCR with BuildKit
 	docker buildx build --push --platform linux/amd64,linux/arm64 --label $(GHCR_SOURCE_LABEL) --tag $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME) --file toolbox.Dockerfile .
+
+.PHONY: mirror-public-images
+mirror-public-images: ## Copy the MIRRORED_IMAGES from the GCR public registry to GHCR, skipping those already there
+	@for image in $(MIRRORED_IMAGES); do \
+		if docker buildx imagetools inspect "$(GHCR_PREFIX)$${image}" > /dev/null 2>&1; then \
+			echo "$(GHCR_PREFIX)$${image} is already published, skipped"; \
+			continue; \
+		fi; \
+		docker buildx imagetools create --tag "$(GHCR_PREFIX)$${image}" "$(GCR_REGISTRY)/$${image}" || exit 1; \
+	done
 
 .PHONY: ghcr-ref-agglayer-contracts
 ghcr-ref-agglayer-contracts: ## Print the GHCR reference of the agglayer contracts image
