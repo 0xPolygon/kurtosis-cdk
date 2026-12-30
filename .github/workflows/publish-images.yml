@@ -1,7 +1,9 @@
 # Builds the images this package maintains in docker/ and publishes them to GHCR
 # (ghcr.io/0xpolygon/kurtosis-cdk-<image>), with the tags pinned in docker/Makefile.
 # A tag that already exists on GHCR is never overwritten: bump it in the Makefile.
-# The publish job waits for a reviewer of the publish-images environment to approve it.
+# agglogger is built and pushed by hand (docker/Makefile, publish-agglogger): its source is internal.
+# A list job picks the images to publish, then one publish job per image runs in the
+# publish-images environment: a reviewer approves them all at once, on the run's page.
 # No other workflow calls or waits on this one, so a pending approval blocks nothing else.
 
 name: publish-images
@@ -18,6 +20,15 @@ on:
           - all
           - agglayer-contracts
           - toolbox
+          - agglayer-dashboard
+          - agglayer-dev-ui
+          - aggkit
+          - bridge-hub-api
+          - bridge-hub-autoclaim
+          - bridge-hub-consumer
+          - cdk
+          - op-deployer
+          - zkevm-bridge-ui
 
 permissions:
   contents: read
@@ -27,19 +38,75 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    environment: publish-images
+  # The images to publish, as a JSON array: `all` keeps the missing tags, a single image
+  # fails if its tag is already published. Logged in, so a private package counts too.
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 5
     permissions:
       contents: read
-      packages: write
+      packages: read
+    outputs:
+      images: ${{ steps.list.outputs.images }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Emulates arm64 for the toolbox, published for linux/amd64 and linux/arm64.
+      - name: Login to github container registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: List the images to publish
+        id: list
+        env:
+          SELECTED: ${{ inputs.image }}
+        run: |
+          if [[ "${SELECTED}" == "all" ]]; then
+            images=(agglayer-contracts toolbox agglayer-dashboard agglayer-dev-ui aggkit bridge-hub-api
+              bridge-hub-autoclaim bridge-hub-consumer cdk op-deployer zkevm-bridge-ui)
+          else
+            images=("${SELECTED}")
+          fi
+          missing=()
+          for image in "${images[@]}"; do
+            ref=$(make --no-print-directory -C docker "ghcr-ref-${image}")
+            if docker manifest inspect "${ref}" > /dev/null 2>&1; then
+              if [[ "${SELECTED}" == "all" ]]; then
+                echo "::notice::${ref} is already published, skipped"
+                continue
+              fi
+              echo "::error::${ref} is already published; bump its tag in docker/Makefile"
+              exit 1
+            fi
+            missing+=("${image}")
+          done
+          echo "images=$(jq --compact-output --null-input '$ARGS.positional' --args "${missing[@]}")" >> "${GITHUB_OUTPUT}"
+
+  publish:
+    needs: [list]
+    if: needs.list.outputs.images != '[]'
+    environment: publish-images
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      # One failed image must not cancel the others.
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.list.outputs.images) }}
+    name: publish ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Emulates arm64 for the images published for linux/amd64 and linux/arm64.
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       # Push with BuildKit: a plain docker push cross-mounts base layers from other
@@ -55,18 +122,5 @@ jobs:
 
       - name: Build and push
         env:
-          SELECTED: ${{ inputs.image }}
-        run: |
-          if [[ "${SELECTED}" == "all" ]]; then
-            images=(agglayer-contracts toolbox)
-          else
-            images=("${SELECTED}")
-          fi
-          for image in "${images[@]}"; do
-            ref=$(make --no-print-directory -C docker "ghcr-ref-${image}")
-            if docker manifest inspect "${ref}" > /dev/null 2>&1; then
-              echo "::error::${ref} is already published; bump its tag in docker/Makefile"
-              exit 1
-            fi
-            make -C docker "publish-${image}"
-          done
+          IMAGE: ${{ matrix.image }}
+        run: make -C docker "publish-${IMAGE}"
