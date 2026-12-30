@@ -6,7 +6,7 @@ args:
   gas_token_address: "0xCHANGEME"
 
   # fork12-cdk-erigon-validium
-  agglayer_contracts_image: europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-contracts:v12.2.3-r3
+  agglayer_contracts_image: ghcr.io/0xpolygon/kurtosis-cdk-agglayer-contracts:v12.2.3-r3
   consensus_contract_type: cdk-validium
   sequencer_type: cdk-erigon
   # Pinned: this setup settles proofs through cdk-node, whose only settlement path is

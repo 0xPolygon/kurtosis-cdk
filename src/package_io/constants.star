@@ -102,9 +102,7 @@ FORK_ID_TO_NAME = {
     13: "banana",
 }
 
-TOOLBOX_IMAGE = (
-    "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/toolbox:0.0.14"
-)
+TOOLBOX_IMAGE = "ghcr.io/0xpolygon/kurtosis-cdk-toolbox:0.0.15"
 
 # Anvil's built-in development mnemonic. The anvil L2 is prefunded from it, and
 # contracts.sh derives its L2 funding key from the same mnemonic.
@@ -136,7 +134,7 @@ DEFAULT_IMAGES = {
     "aggkit_image": "ghcr.io/agglayer/aggkit:0.12.0-rc5",
     "aggkit_prover_image": "ghcr.io/agglayer/aggkit-prover:2.3.0",
     "agglayer_image": "ghcr.io/agglayer/agglayer:1.0.1",
-    "agglayer_contracts_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-contracts:v12.2.3-r3",
+    "agglayer_contracts_image": "ghcr.io/0xpolygon/kurtosis-cdk-agglayer-contracts:v12.2.3-r3",
     # Used by bridge_ui_backend "bridge_hub" (ui.star run_server): a container that
     # reads a rendered config.ts. Not the same image as agglayer_dev_ui_aggkit_image.
     "agglayer_dev_ui_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-dev-ui:844bfbc",
@@ -165,7 +163,7 @@ DEFAULT_IMAGES = {
     "mongodb_image": "mongo:7.0.50",
     "geth_image": "ethereum/client-go:v1.17.12",
     "reth_image": "ghcr.io/paradigmxyz/reth:v2.12.1",
-    "lighthouse_image": "sigp/lighthouse:v8.3.3",
+    "lighthouse_image": "sigp/lighthouse:v9.0.0",
     "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.2",
     "op_batcher_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-batcher:v1.19.1",
     "op_contract_deployer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/op-deployer:v0.10.2-cdk",
