@@ -25,7 +25,7 @@ inputs:
       list of substrings matched against the image names (e.g. "besu mongo zkevm-prover"). A job
       must list every other package image it deploys, or it pulls it from Docker Hub at run time. The
       same substrings select the optional images this repository publishes (op-deployer, cdk,
-      agglogger, bridge-hub, agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard), matched against
+      bridge-hub, agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard), matched against
       the name before the tag. A full ghcr.io/0xpolygon/kurtosis-cdk-... reference is taken as is,
       for an image the job's args override. These images form the job's extra cache entry.
     required: false
