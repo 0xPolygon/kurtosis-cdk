@@ -438,8 +438,8 @@ jobs:
   #
   # Runs on the same standard ubuntu-latest runner as every other job in this repo — kurtosis-cdk
   # has no larger-runner labels available (ubuntu-latest-8-cores / -16-cores never get picked up).
-  # This is by far the heaviest job (2-3 full CDK stacks + shared L1 + agglayer), so it leans on the
-  # kurtosis-pre-run free-disk-space step, mock-prover, and trimmed additional_services to fit; if it
+  # This is by far the heaviest job (2-3 full CDK stacks + shared L1 + agglayer), so it frees disk
+  # space itself before the pre-run, uses mock-prover, and trims additional_services to fit; if it
   # OOMs or times out, cut back to 2 networks or drop more services. Default is 2 networks
   # (cdk-erigon + op-reth) for sequencer-type coverage; a manual run can set num_chains: 3 to also
   # attach an op-succinct/FEP rollup.
@@ -467,6 +467,16 @@ jobs:
           fi
           echo "NUM_CHAINS=${num_chains}" >> "$GITHUB_ENV"
           echo "Multi-L2 e2e: deploying ${num_chains} L2 networks into enclave ${ENCLAVE_NAME}"
+
+      # The other e2e jobs keep at least 57 GB free without this; this job's peak is not measured.
+      # Removes preinstalled toolchains (Android, .NET, Haskell) and GitHub's preloaded images, ~24 GB.
+      # Must run before the package images are pre-pulled.
+      - name: Free up disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          docker image prune --all --force > /dev/null
+          df -h /
 
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
