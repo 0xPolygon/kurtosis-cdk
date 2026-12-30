@@ -7,10 +7,10 @@ AGGLAYER_DEV_UI_IMAGE_NAME := agglayer-dev-ui:844bfbc
 # Images copied as is from the GCR public registry to GHCR, until each gets its own build here. The
 # image manifests are unchanged; a single-manifest image comes out wrapped in a one-entry list, so its
 # tag resolves to a new digest. The publish-images workflow runs `make mirror-public-images`.
-MIRRORED_IMAGES := agglayer-dashboard:v4fixed agglayer-dev-ui:844bfbc agglogger:bf1f8c1 \
+MIRRORED_IMAGES := agglayer-dashboard:v4fixed $(AGGLAYER_DEV_UI_IMAGE_NAME) agglogger:bf1f8c1 \
 	aggkit:v0.5.4-cdk-amsterdam bridge-hub-api:2a71905 bridge-hub-autoclaim:2a71905 \
 	bridge-hub-consumer:2a71905 cdk:v0.5.4-cdk-amsterdam op-deployer:v0.10.2-cdk \
-	zkevm-bridge-ui:3f1a3a0
+	$(ZKEVM_BRIDGE_UI_IMAGE_NAME)
 
 # Registries: agglayer-contracts and toolbox are built and published to GHCR by the publish-images
 # workflow, which also copies the MIRRORED_IMAGES there from the GCR public registry.
