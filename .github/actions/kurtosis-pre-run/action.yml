@@ -277,11 +277,22 @@ runs:
         IMAGE_DIR: ${{ runner.temp }}/images
       run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" pull
 
-    # Each entry is written once per image set: a hit is never saved again. A failed save must not
-    # fail the job, whose images are already pulled.
+    # Each entry is written once per image set: a hit is never saved again. Jobs that share an entry
+    # all miss it on a cold main, so each looks it up again right before its save, and a job that
+    # gets there after the first save skips a docker save of several GB. A failed save must not fail
+    # the job, whose images are already pulled.
+    - name: Look up base image cache
+      id: base-lookup
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.base-cache.outputs.cache-hit != 'true' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/images/tars/base
+        key: ${{ steps.images.outputs.base_key }}
+        lookup-only: true
+
     - name: Save base images
       id: save-base
-      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.base-cache.outputs.cache-hit != 'true' }}
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.base-cache.outputs.cache-hit != 'true' && steps.base-lookup.outputs.cache-hit != 'true' }}
       continue-on-error: true
       shell: bash
       env:
@@ -296,9 +307,18 @@ runs:
         path: ${{ runner.temp }}/images/tars/base
         key: ${{ steps.images.outputs.base_key }}
 
+    - name: Look up extra image cache
+      id: extra-lookup
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.images.outputs.extra_key != '' && steps.extra-cache.outputs.cache-hit != 'true' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/images/tars/extra
+        key: ${{ steps.images.outputs.extra_key }}
+        lookup-only: true
+
     - name: Save extra images
       id: save-extra
-      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.images.outputs.extra_key != '' && steps.extra-cache.outputs.cache-hit != 'true' }}
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.images.outputs.extra_key != '' && steps.extra-cache.outputs.cache-hit != 'true' && steps.extra-lookup.outputs.cache-hit != 'true' }}
       continue-on-error: true
       shell: bash
       env:
