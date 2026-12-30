@@ -163,7 +163,7 @@ Environments using [Besu](https://github.com/hyperledger/besu) as the L2 executi
 
 ## Default Images
 
-Container images deployed by the package that are not part of a test environment above, pinned in [`src/package_io/constants.star`](https://github.com/0xPolygon/kurtosis-cdk/blob/main/src/package_io/constants.star) and [`src/additional_services`](https://github.com/0xPolygon/kurtosis-cdk/tree/main/src/additional_services). For images published to a registry without GitHub releases (Artifact Registry), the latest version is the last tag uploaded there.
+Container images deployed by the package that are not part of a test environment above, pinned in [`src/package_io/constants.star`](https://github.com/0xPolygon/kurtosis-cdk/blob/main/src/package_io/constants.star) and [`src/additional_services`](https://github.com/0xPolygon/kurtosis-cdk/tree/main/src/additional_services). For an image tagged with an upstream commit, the latest version is the newest commit with a published image; for an official Docker Hub image pinned to a release line, the newest release of that line.
 
 ### Core
 
@@ -183,26 +183,26 @@ Everything else: databases, observability, utility images and the status checker
 | Component | Deployed version | Latest stable version | Status |
 |-----------|-------------------------------|-----------------------|--------|
 | agglayer-dashboard | v4fixed | N/A | N/A |
-| agglayer-dev-ui | 844bfbc | 844bfbc | ✅ up to date |
+| agglayer-dev-ui | [844bfbc](https://github.com/agglayer/agglayer-dev-ui/commit/844bfbc) | [844bfbc](https://github.com/agglayer/agglayer-dev-ui/commit/844bfbc) | ✅ up to date |
 | agglayer-dev-ui-aggkit | [0.1.3](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.3) | [0.1.3](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.3) | ✅ up to date |
-| agglogger | bf1f8c1 | bf1f8c1 | ✅ up to date |
+| agglayer-e2e | [dda31ee](https://github.com/agglayer/e2e/commit/dda31ee) | [fd85ae9](https://github.com/agglayer/e2e/commit/fd85ae9) | 📌 pinned — agglayer/e2e no longer publishes images; CI overwrites the runner's /opt/e2e with a fresh checkout of the pinned ref. |
+| agglogger | bf1f8c1 | N/A | N/A |
 | arpeggio | v0.0.1 | N/A | N/A |
 | assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [9e5c3c4](https://github.com/ethpandaops/assertoor/commit/9e5c3c4) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
 | blutgang | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | ✅ up to date |
-| bridge-hub-api | 2a71905 | 2a71905 | ✅ up to date |
-| bridge-hub-autoclaim | 2a71905 | 2a71905 | ✅ up to date |
-| bridge-hub-consumer | 2a71905 | 2a71905 | ✅ up to date |
-| e2e-test-runner | [dda31ee](https://github.com/agglayer/e2e/commit/dda31ee) | N/A | N/A |
+| bridge-hub-api | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | ✅ up to date |
+| bridge-hub-autoclaim | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | ✅ up to date |
+| bridge-hub-consumer | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | ✅ up to date |
 | erpc | [0.7.0](https://github.com/erpc/erpc/releases/tag/0.7.0) | [0.7.0](https://github.com/erpc/erpc/releases/tag/0.7.0) | ✅ up to date |
 | grafana | [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1) | [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1) | ✅ up to date |
-| haproxy | 3.2-bookworm | N/A | N/A |
+| haproxy | 3.2-bookworm | [3.2.31](https://hub.docker.com/_/haproxy/tags?name=3.2.31) | 🚨 behind |
 | mitmproxy | [12.3.2](https://github.com/mitmproxy/mitmproxy/releases/tag/v12.3.2) | [12.3.2](https://github.com/mitmproxy/mitmproxy/releases/tag/v12.3.2) | ✅ up to date |
-| mongodb | 7.0.50 | N/A | N/A |
+| mongodb | 7.0.50 | [7.0.50](https://hub.docker.com/_/mongo/tags?name=7.0.50) | ✅ up to date |
 | panoptichain | [8.3.2](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.2) | [8.3.2](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.2) | ✅ up to date |
-| postgres | 17.12 | N/A | N/A |
+| postgres | 17.12 | [17.12](https://hub.docker.com/_/postgres/tags?name=17.12) | ✅ up to date |
 | prometheus | [3.17.0](https://github.com/prometheus/prometheus/releases/tag/v3.17.0) | [3.17.0](https://github.com/prometheus/prometheus/releases/tag/v3.17.0) | ✅ up to date |
-| status-checker | [0.2.10](https://github.com/0xPolygon/status-checker/releases/tag/v0.2.10) | [0.2.10](https://github.com/0xPolygon/status-checker/releases/tag/v0.2.10) | ✅ up to date |
-| zkevm-bridge-ui | 3f1a3a0 | 3f1a3a0 | ✅ up to date |
+| status-checker | [0.2.12](https://github.com/0xPolygon/status-checker/releases/tag/v0.2.12) | [0.2.12](https://github.com/0xPolygon/status-checker/releases/tag/v0.2.12) | ✅ up to date |
+| zkevm-bridge-ui | [3f1a3a0](https://github.com/0xPolygon/zkevm-bridge-ui/commit/3f1a3a0) | [3f1a3a0](https://github.com/0xPolygon/zkevm-bridge-ui/commit/3f1a3a0) | ✅ up to date |
 
 ## Kurtosis Packages
 
