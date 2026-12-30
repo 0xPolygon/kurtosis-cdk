@@ -24,10 +24,10 @@ inputs:
       "all" (default) pulls every package image, "none" only those, otherwise a whitespace-separated
       list of substrings matched against the image names (e.g. "besu mongo zkevm-prover"). A job
       must list every other package image it deploys, or it pulls it from Docker Hub at run time. The
-      same substrings select the optional public images (op-deployer, cdk, agglogger, bridge-hub,
-      agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard), matched against the name before the tag.
-      A full europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/... reference is taken
-      as is, for an image the job's args override. These images form the job's extra cache entry.
+      same substrings select the optional images this repository publishes (op-deployer, cdk,
+      agglogger, bridge-hub, agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard), matched against
+      the name before the tag. A full ghcr.io/0xpolygon/kurtosis-cdk-... reference is taken as is,
+      for an image the job's args override. These images form the job's extra cache entry.
     required: false
     default: all
   save_cache:
@@ -154,7 +154,7 @@ runs:
         INPUT_KURTOSIS_VERSION: ${{ inputs.kurtosis_version }}
       run: |
         registry="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/virtual"
-        public="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public"
+        published="ghcr.io/0xpolygon/kurtosis-cdk-"
         dir="${RUNNER_TEMP}/images"
         mkdir -p "${dir}"
 
@@ -184,17 +184,18 @@ runs:
         done
         grep -E '/(postgres|sigp/lighthouse):' modified-images.txt >> "${dir}/base.txt" || true
 
-        # Optional public images, from the image names the package pins, matched against the part
-        # after /public/ up to the tag, so that "cdk" does not match op-deployer:...-cdk. The files
+        # Optional images this repository publishes, from the image names the package pins, matched
+        # against the part after kurtosis-cdk- up to the tag, so that "cdk" does not match
+        # op-deployer:...-cdk. The files
         # come from the action's own checkout: a consumer such as agglayer/e2e checks kurtosis-cdk
         # out into a subfolder, so the job's working directory has no src/.
         root=$(realpath "${GITHUB_ACTION_PATH}/../../..")
-        grep -rhoE "${public}/[a-z0-9./-]+:[A-Za-z0-9._-]+" \
+        grep -rhoE "${published}[a-z0-9./-]+:[A-Za-z0-9._-]+" \
           "${root}/src/package_io/constants.star" "${root}/src/additional_services/agglayer_dashboard.star" \
-          | sort -u | sed -E "s#^${public}/([^:]+):.*#\1 &#" > "${dir}/optional.txt"
+          | sort -u | sed -E "s#^${published}([^:]+):.*#\1 &#" > "${dir}/optional.txt"
 
         # The extra set: every package and optional image for "all", otherwise each extra_images
-        # entry, a substring of package or optional image names or a full public image reference
+        # entry, a substring of package or optional image names or a full published image reference
         # (an image a job's args override). An entry that matches nothing is a typo or a stale
         # entry: fail rather than skip it.
         : > "${dir}/extra.txt"
@@ -204,7 +205,7 @@ runs:
         else
           for name in ${EXTRA_IMAGES}; do
             [[ "${name}" == "none" ]] && continue
-            if [[ "${name}" == "${public}/"* ]]; then
+            if [[ "${name}" == "${published}"* ]]; then
               echo "${name}" >> "${dir}/extra.txt"
               continue
             fi
@@ -217,7 +218,7 @@ runs:
               matched=1
             fi
             if ((matched == 0)); then
-              echo "::error::extra_images entry '${name}' matches no package or public image"
+              echo "::error::extra_images entry '${name}' matches no package or published image"
               exit 1
             fi
           done

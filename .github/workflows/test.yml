@@ -276,9 +276,9 @@ jobs:
               op-reth-*) extra_images="op-deployer agglogger agglayer-dashboard" ;;
               *) extra_images="agglogger agglayer-dashboard" ;;
             esac
-            # A public image the args file overrides (e.g. the sovereign-pessimistic aggkit) is
-            # pulled at run time unless it is listed too.
-            overrides=$(grep -oE 'europe-west2-docker\.pkg\.dev/prj-polygonlabs-devtools-dev/public/[a-z0-9./-]+:[A-Za-z0-9._-]+' "${file_path}" | sort -u | tr '\n' ' ' || true)
+            # An image of this repository the args file overrides (e.g. the sovereign-pessimistic
+            # aggkit) is pulled at run time unless it is listed too.
+            overrides=$(grep -oE 'ghcr\.io/0xpolygon/kurtosis-cdk-[a-z0-9./-]+:[A-Za-z0-9._-]+' "${file_path}" | sort -u | tr '\n' ' ' || true)
             extra_images="${extra_images} ${overrides}"
             extra_images="${extra_images% }"
             echo "{\"name\": \"$job_name\", \"path\": \"$file_path\", \"extra_images\": \"$extra_images\"}"
