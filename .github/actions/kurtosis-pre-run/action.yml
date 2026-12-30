@@ -42,6 +42,13 @@ inputs:
 runs:
   using: composite
   steps:
+    # TEMPORARY, to measure the peak disk use; reverted before review.
+    - name: Sample disk use
+      shell: bash
+      run: |
+        df -h /
+        nohup bash -c 'while :; do echo "$(date +%s) $(df -B1 --output=used,avail / | tail -1)" >> /tmp/disk-samples.txt; sleep 5; done' > /dev/null 2>&1 &
+
     # Install dependencies
     - name: Install kurtosis
       shell: bash

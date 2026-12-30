@@ -115,3 +115,14 @@ runs:
             echo "------------------------------"
             echo
           done
+
+    # TEMPORARY, to measure the peak disk use; reverted before review.
+    - name: Report peak disk use
+      if: always()
+      shell: bash
+      run: |
+        df -h /
+        if [[ -f /tmp/disk-samples.txt ]]; then
+          sort -k2 -n /tmp/disk-samples.txt | tail -1 | awk '{printf "DISK-PEAK used=%.1fG avail=%.1fG samples=%s\n", $2/1e9, $3/1e9, NR}'
+          awk 'NR==1 || $3<m {m=$3} END {printf "DISK-MIN-AVAIL %.1fG over %d samples\n", m/1e9, NR}' /tmp/disk-samples.txt
+        fi
