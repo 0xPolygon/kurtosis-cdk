@@ -123,11 +123,16 @@ CORE_PACKAGES = {
 #   line:        an official Docker Hub image pinned to a release line, given as its
 #                number of leading version components (postgres 17 is 1, mongo 7.0
 #                is 2): the latest version is the newest tag of that line
+#   version_url: the deployed version's link, for a tag that names no release or commit
+#   note:        a remark shown after the status
 # An image without any of these is listed with no latest version and no status.
 EXTRA_IMAGES = {
     "db_image": {"name": "postgres", "line": 1},
     "mongodb_image": {"name": "mongodb", "line": 2},
-    "zkevm_bridge_proxy_image": {"name": "haproxy", "line": 2},
+    "zkevm_bridge_proxy_image": {
+        "name": "haproxy", "line": 2,
+        "note": "Debian bookworm images are frozen since 2025-08-12: newer 3.2 releases are trixie and alpine only.",
+    },
     "mitm_image": {"name": "mitmproxy", "repo": "mitmproxy/mitmproxy", "tag_prefix": "v"},
     "test_runner_image": {"name": "agglayer-e2e", "commit_repo": "agglayer/e2e", "registry": True},
     # Built by publish-images at the pinned commit of commit_repo: a new commit is a new build, so
@@ -156,7 +161,10 @@ EXTRA_IMAGES = {
     "ARPEGGIO_IMAGE": {"name": "arpeggio"},
     # Tagged `v4fixed`, built from xavier-romero/agglayer-dashboard, which has no tag or release:
     # no version to compare.
-    "AGGLAYER_DASHBOARD_IMAGE": {"name": "agglayer-dashboard"},
+    "AGGLAYER_DASHBOARD_IMAGE": {
+        "name": "agglayer-dashboard",
+        "version_url": "https://github.com/xavier-romero/agglayer-dashboard/commit/b8bf1ddce07f1a72cd46821d3de577773646480c",
+    },
 }
 
 # DEFAULT_IMAGES entries left out on purpose, with the reason.
@@ -382,6 +390,7 @@ class VersionMatrixExtractor:
         elif spec.get("line"):
             latest, status = self._line_latest(tag, spec["line"],
                                                self._get_docker_hub_tags(image, tag, spec["line"]))
+            version_url = f"https://hub.docker.com/_/{image.split(':')[0]}/tags?name={tag}"
             if latest:
                 latest_url = f"https://hub.docker.com/_/{image.split(':')[0]}/tags?name={latest}"
         elif spec.get("head"):
@@ -395,6 +404,7 @@ class VersionMatrixExtractor:
             status = None
         if spec.get("commit_repo"):
             version_url = f"https://github.com/{spec['commit_repo']}/commit/{version}"
+        version_url = spec.get("version_url", version_url)
         component = ComponentVersion(
             version=version, image=image, latest_version=latest,
             version_source_url=version_url, latest_version_source_url=latest_url,
@@ -403,6 +413,8 @@ class VersionMatrixExtractor:
         # A pin on the newest published build stays pinned too: there is no newer image to move to.
         self._apply_pins("additional", {spec["name"]: component},
                          head_tracked=bool(spec.get("head") or spec.get("registry")))
+        if spec.get("note") and not component.pin_reason:
+            component.pin_reason = spec["note"]
         return component
 
     def _get_newest_published_commit(self, image: str, repo: str) -> Optional[str]:
@@ -443,31 +455,29 @@ class VersionMatrixExtractor:
     def _line_latest(pinned: str, line: int, tags: List[str]) -> tuple:
         """(latest, status) of an image pinned to a release line, from its tags.
 
-        The line is the pin's first `line` version components. The latest version
-        is the newest of the line in any variant (`-bookworm`, `-trixie`): upstream
-        moves its default base, and the old variant then stops getting releases.
-        A pin with no more components than the line is a floating tag, which
-        resolves to the newest tag of its own variant.
+        The line is the pin's first `line` version components, and a variant
+        suffix (`-bookworm`) must match: the latest version is the newest tag of
+        the line in the pin's variant. Prerelease tags (`-rc1`) are not releases.
+        A pin with no more components than the line is a floating tag, always up
+        to date; otherwise it is compared with that newest tag.
         """
         match = re.fullmatch(r"(\d+(?:\.\d+)*)(-.+)?", pinned)
         if not match:
             return None, None
         parts, suffix = match.group(1).split("."), match.group(2) or ""
-        prefix = ".".join(parts[:line])
-        newest = newest_variant = None
+        prefix = re.escape(".".join(parts[:line]))
+        versions = []
         for tag in tags:
-            found = re.fullmatch(re.escape(prefix) + r"((?:\.\d+)+)(-.+)?", tag)
-            if not found or re.match(r"-(rc|alpha|beta|dev)", found.group(2) or ""):
-                continue
-            version = tuple(int(p) for p in (prefix + found.group(1)).split("."))
-            newest = max(newest or version, version)
-            if (found.group(2) or "") == suffix:
-                newest_variant = max(newest_variant or version, version)
-        if newest is None:
+            found = re.fullmatch(prefix + r"((?:\.\d+)+)" + re.escape(suffix), tag)
+            if found and not re.search(r"-(rc|alpha|beta|dev)", tag):
+                versions.append(tuple(int(p) for p in tag[:len(tag) - len(suffix)].split(".")))
+        if not versions:
             return None, None
-        current = newest_variant if len(parts) <= line else tuple(int(p) for p in parts)
-        status = "up to date" if current and current >= newest else "behind"
-        return ".".join(map(str, newest)), status
+        newest = max(versions)
+        latest = ".".join(map(str, newest)) + suffix
+        if len(parts) <= line:
+            return latest, "up to date"
+        return latest, "up to date" if tuple(int(p) for p in parts) >= newest else "behind"
 
     @staticmethod
     def _get_docker_hub_tags(image: str, tag: str, line: int) -> List[str]:

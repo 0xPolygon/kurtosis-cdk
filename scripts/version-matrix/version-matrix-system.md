@@ -127,8 +127,8 @@ prefix); for an image tagged with upstream commit shas, the newest of those
 commits with a tag in the image's registry (ordered by commit date, so only a
 published image is ever proposed); for an official Docker Hub image pinned to a
 release line (postgres 17, mongo 7.0, haproxy 3.2), the newest release of that
-line in any variant; or nothing when there is no upstream signal (an image tagged
-`v4fixed`, agglogger).
+line in the pinned variant (`-bookworm`); or nothing when there is no upstream
+signal (an image tagged `v4fixed`, agglogger).
 
 The latest version of an OP Stack component is the highest stable
 `<component>/vX.Y.Z` tag of the monorepo, not its GitHub releases: a tag can

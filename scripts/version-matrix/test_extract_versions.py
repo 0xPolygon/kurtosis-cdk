@@ -19,13 +19,13 @@ class LineLatestTest(unittest.TestCase):
         tags = ["7.0.49", "7.0.50", "7.0", "8.0.3", "7.0.50-jammy"]
         self.assertEqual(Extractor._line_latest("7.0.50", 2, tags), ("7.0.50", "up to date"))
 
-    def test_floating_line_tag_on_the_newest_release_of_its_variant(self):
-        tags = ["3.2.8-bookworm", "3.2.9-bookworm", "3.2.9", "3.2-bookworm", "3.3.1-bookworm"]
-        self.assertEqual(Extractor._line_latest("3.2-bookworm", 2, tags), ("3.2.9", "up to date"))
+    def test_floating_line_tag_with_a_variant_suffix_is_up_to_date(self):
+        tags = ["3.2.8-bookworm", "3.2.9-bookworm", "3.2.9-alpine", "3.2-bookworm", "3.3.1-bookworm"]
+        self.assertEqual(Extractor._line_latest("3.2-bookworm", 2, tags), ("3.2.9-bookworm", "up to date"))
 
-    def test_floating_line_tag_of_a_variant_upstream_dropped(self):
+    def test_frozen_variant_compares_within_itself(self):
         tags = ["3.2.3-bookworm", "3.2-bookworm", "3.2.31-trixie", "3.2.31", "3.3.21-trixie"]
-        self.assertEqual(Extractor._line_latest("3.2-bookworm", 2, tags), ("3.2.31", "behind"))
+        self.assertEqual(Extractor._line_latest("3.2-bookworm", 2, tags), ("3.2.3-bookworm", "up to date"))
 
     def test_prerelease_tag_is_not_a_release(self):
         tags = ["8.3.0-rc1", "8.3.0-beta2", "8.2.4", "8.2.4-jammy"]
@@ -96,6 +96,19 @@ class ExtraImageTest(unittest.TestCase):
         tags.assert_called_once_with("postgres:17.12", "17.12", 1)
         self.assertEqual((component.latest_version, component.status), ("17.13", "behind"))
         self.assertEqual(component.latest_version_source_url, "https://hub.docker.com/_/postgres/tags?name=17.13")
+        self.assertEqual(component.version_source_url, "https://hub.docker.com/_/postgres/tags?name=17.12")
+
+    def test_note_is_shown_after_the_status(self):
+        spec = {"name": "haproxy", "line": 2, "note": "frozen"}
+        with mock.patch.object(Extractor, "_get_docker_hub_tags", return_value=["3.2.3-bookworm"]):
+            component = self.extractor._extra_image("zkevm_bridge_proxy_image", "haproxy:3.2-bookworm", spec)
+        self.assertEqual((component.latest_version, component.status, component.pin_reason),
+                         ("3.2.3-bookworm", "up to date", "frozen"))
+
+    def test_version_url_overrides_the_deployed_link(self):
+        spec = {"name": "agglayer-dashboard", "version_url": "https://example.com/commit/abc"}
+        component = self.extractor._extra_image("AGGLAYER_DASHBOARD_IMAGE", "ghcr.io/o/dashboard:v4fixed", spec)
+        self.assertEqual((component.version_source_url, component.status), ("https://example.com/commit/abc", None))
 
 
 if __name__ == "__main__":
