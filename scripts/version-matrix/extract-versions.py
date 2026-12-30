@@ -457,7 +457,7 @@ class VersionMatrixExtractor:
         newest = newest_variant = None
         for tag in tags:
             found = re.fullmatch(re.escape(prefix) + r"((?:\.\d+)+)(-.+)?", tag)
-            if not found:
+            if not found or re.match(r"-(rc|alpha|beta|dev)", found.group(2) or ""):
                 continue
             version = tuple(int(p) for p in (prefix + found.group(1)).split("."))
             newest = max(newest or version, version)
