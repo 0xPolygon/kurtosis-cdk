@@ -143,7 +143,7 @@ DEFAULT_IMAGES = {
     # whose strict schema is rendered by
     # static_files/additional_services/bridge-ui/aggkit-dev-ui-config.json.tmpl.
     "agglayer_dev_ui_aggkit_image": "ghcr.io/agglayer/agglayer-dev-ui:0.1.3",
-    "agglogger_image": "ghcr.io/0xpolygon/kurtosis-cdk-agglogger:bf1f8c1",
+    "agglogger_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglogger:bf1f8c1",
     # Anvil >= v1.5.0 is required: agglayer's settlement task calls
     # eth_getTransactionBySenderAndNonce, which older versions answer with
     # "Method not found" and agglayer then panics.

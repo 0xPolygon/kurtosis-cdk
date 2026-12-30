@@ -40,7 +40,7 @@
   "agglayer_readrpc_port": 4444,
   "agglayer_readrpc_url": "http://agglayer:4444",
   "agglayer_use_second_signer": false,
-  "agglogger_image": "ghcr.io/0xpolygon/kurtosis-cdk-agglogger:bf1f8c1",
+  "agglogger_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglogger:bf1f8c1",
   "aggregator_db": {
     "hostname": "postgres-001",
     "name": "aggregator_db",
