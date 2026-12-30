@@ -182,7 +182,8 @@ sidebar_position: 3
         md += "Container images deployed by the package that are not part of a test environment above, "
         md += "pinned in [`src/package_io/constants.star`](https://github.com/0xPolygon/kurtosis-cdk/blob/main/src/package_io/constants.star) "
         md += "and [`src/additional_services`](https://github.com/0xPolygon/kurtosis-cdk/tree/main/src/additional_services). "
-        md += "Images built here at a pinned upstream commit link that commit and have no latest version.\n\n"
+        md += "For an image tagged with an upstream commit, the latest version is the newest commit with a published image; "
+        md += "for an official Docker Hub image pinned to a release line, the newest release of that line.\n\n"
         md += "### Core\n\n"
         md += "The L1 clients: the devnet does not start without them.\n\n"
         md += self._generate_component_table({n: c for n, c in images.items() if c.get('core')})
