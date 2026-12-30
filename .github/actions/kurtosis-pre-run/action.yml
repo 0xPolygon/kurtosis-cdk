@@ -201,7 +201,7 @@ runs:
         grep -rhoE "${public}/[a-z0-9./-]+:[A-Za-z0-9._-]+" \
           "${root}/src/package_io/constants.star" "${root}/src/additional_services/agglayer_dashboard.star" \
           | sort -u > "${dir}/public-all.txt"
-        grep -E '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" > "${dir}/public.txt" || true
+        grep -E '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" > "${dir}/public.txt"
         grep -vE '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" \
           | sed -E "s#^${public}/([^:]+):.*#\1 &#" > "${dir}/optional.txt"
 
