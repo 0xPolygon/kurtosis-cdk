@@ -92,7 +92,6 @@ DEFAULT_STATIC_PORTS = {
         # Besu (51800-51899).
         "besu_start_port": 51800,
         # L2 additional services (52000-52999).
-        "arpeggio_start_port": 52000,
         "blutgang_start_port": 52010,
         "erpc_start_port": 52020,
         "panoptichain_start_port": 52030,
@@ -485,7 +484,6 @@ DEFAULT_ARGS = (
         # - agglayer_dashboard
         # - agglogger
         # - aggkit_proxy
-        # - arpeggio
         # - assertoor
         # - blockscout
         # - blutgang

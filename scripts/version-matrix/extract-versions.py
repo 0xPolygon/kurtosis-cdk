@@ -141,7 +141,6 @@ EXTRA_IMAGES = {
                         "tag_prefix": "master-", "head": True},
     "ERPC_IMAGE": {"name": "erpc", "repo": "erpc/erpc"},
     "BLUTGANG_IMAGE": {"name": "blutgang", "repo": "rainshowerLabs/blutgang", "tag_prefix": "Blutgang-"},
-    "ARPEGGIO_IMAGE": {"name": "arpeggio"},
     # Tagged `v4fixed`: no version to compare.
     "AGGLAYER_DASHBOARD_IMAGE": {"name": "agglayer-dashboard"},
 }

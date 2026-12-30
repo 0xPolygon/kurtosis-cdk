@@ -40,8 +40,6 @@ def launch(
             import_module("./aggkit_proxy.star").run(
                 plan, args, contract_setup_addresses
             )
-        elif svc == constants.ADDITIONAL_SERVICES.arpeggio:
-            import_module("./arpeggio.star").run(plan, args)
         elif svc == constants.ADDITIONAL_SERVICES.assertoor:
             import_module("./assertoor.star").run(plan, args)
         elif svc == constants.ADDITIONAL_SERVICES.blockscout:

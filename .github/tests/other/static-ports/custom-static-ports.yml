@@ -43,7 +43,6 @@ args:
     cdk_erigon_rpc_start_port: 61710
 
     # L2 additional services (62000-62999).
-    arpeggio_start_port: 62000
     blutgang_start_port: 62010
     erpc_start_port: 62020
     panoptichain_start_port: 62030

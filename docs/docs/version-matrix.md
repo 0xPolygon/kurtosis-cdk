@@ -186,7 +186,6 @@ Everything else: databases, observability, utility images and the status checker
 | agglayer-dev-ui | 844bfbc | 844bfbc | ✅ up to date |
 | agglayer-dev-ui-aggkit | [0.1.3](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.3) | [0.1.3](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.3) | ✅ up to date |
 | agglogger | bf1f8c1 | bf1f8c1 | ✅ up to date |
-| arpeggio | v0.0.1 | N/A | N/A |
 | assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [9e5c3c4](https://github.com/ethpandaops/assertoor/commit/9e5c3c4) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
 | blutgang | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | [0.3.6](https://github.com/rainshowerLabs/blutgang/releases/tag/Blutgang-0.3.6) | ✅ up to date |
 | bridge-hub-api | 2a71905 | 2a71905 | ✅ up to date |

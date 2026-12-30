@@ -953,3 +953,12 @@ def test_parse_args_agg_oracle_committee_v2_without_predeployed_contracts(plan):
         lambda: input_parser.parse_args(plan, user_args),
         "It needs optimism_package.predeployed_contracts to be true",
     )
+
+
+def test_validate_additional_services_rejects_removed_arpeggio(plan):
+    # arpeggio was removed in v0.5.25: a config that still lists it must fail at
+    # plan time, naming the entry, rather than deploy the rest of the stack.
+    expect.fails(
+        lambda: input_parser.validate_additional_services(["arpeggio"]),
+        "Unsupported additional service: 'arpeggio'",
+    )

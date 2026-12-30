@@ -253,15 +253,6 @@ jobs:
       - name: Inspect enclave
         run: kurtosis enclave inspect "${ENCLAVE_NAME}"
 
-      - name: Verify arpeggio rpc
-        run: |
-          result=$(yq '.args.additional_services | contains(["arpeggio"])' ./.github/tests/additional-services.yml)
-          if [ "$result" = "true" ]; then
-            cast bn --rpc-url $(kurtosis port print "${ENCLAVE_NAME}" arpeggio-001 rpc)
-          else
-            echo "Arpeggio is not deployed."
-          fi
-
       - name: Verify blutgang rpc
         run: |
           result=$(yq '.args.additional_services | contains(["blutgang"])' ./.github/tests/additional-services.yml)
