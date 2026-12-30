@@ -1,6 +1,6 @@
 # Image names
 AGGLAYER_CONTRACTS_IMAGE_NAME := agglayer-contracts:v12.2.3-r3
-TOOLBOX_IMAGE_NAME := toolbox:0.0.14
+TOOLBOX_IMAGE_NAME := toolbox:0.0.15
 ZKEVM_BRIDGE_UI_IMAGE_NAME := zkevm-bridge-ui:3f1a3a0
 AGGLAYER_DEV_UI_IMAGE_NAME := agglayer-dev-ui:844bfbc
 
@@ -57,7 +57,7 @@ publish-agglayer-contracts: ## Build and push agglayer contracts image to GHCR w
 
 .PHONY: publish-toolbox
 publish-toolbox: ## Build and push toolbox image to GHCR with BuildKit
-	docker buildx build --push --platform linux/amd64 --label $(GHCR_SOURCE_LABEL) --tag $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME) --file toolbox.Dockerfile .
+	docker buildx build --push --platform linux/amd64,linux/arm64 --label $(GHCR_SOURCE_LABEL) --tag $(GHCR_PREFIX)$(TOOLBOX_IMAGE_NAME) --file toolbox.Dockerfile .
 
 .PHONY: ghcr-ref-agglayer-contracts
 ghcr-ref-agglayer-contracts: ## Print the GHCR reference of the agglayer contracts image
