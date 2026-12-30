@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Load, pull and save the docker images of the kurtosis-pre-run action.
 #
-# Usage: cache-images.sh load|pull|save
+# Usage: cache-images.sh load|pull|save <list>
 #
-# IMAGE_DIR holds the image lists, one file per list (package.txt, core.txt, public.txt). Each line
-# is "<source> [<alias>]": the reference to pull and, when Kurtosis looks the image up under another
-# name, the tag to add. The tars of the cache live in IMAGE_DIR/tars, one per image id.
+# IMAGE_DIR holds the image lists, one file per cache entry (base.txt, extra.txt). Each line is
+# "<source> [<alias>]": the reference to pull and, when Kurtosis looks the image up under another
+# name, that name. The tars of an entry live in IMAGE_DIR/tars/<list>, one per image id.
 set -euo pipefail
 
 : "${IMAGE_DIR:?IMAGE_DIR must be set}"
@@ -27,10 +27,13 @@ pull_with_retry() {
   return 1
 }
 
-# Prints "<source> <alias>" per line of every list; the alias is empty when there is none.
-all_images() {
+LISTS=(base extra)
+
+# Prints "<source> <alias>" per line of the given lists, every list by default; the alias is empty
+# when there is none.
+list_images() {
   local list source alias
-  for list in package core public; do
+  for list in "${@:-${LISTS[@]}}"; do
     [[ -f "${IMAGE_DIR}/${list}.txt" ]] || continue
     while read -r source alias; do
       [[ -n "${source}" ]] && echo "${source} ${alias:-}"
@@ -50,7 +53,7 @@ wait_all() {
 load() {
   local pids=() tar
   shopt -s nullglob
-  for tar in "${TARS}"/*.tar; do
+  for tar in "${TARS}"/*/*.tar; do
     docker load -i "${tar}" > /dev/null &
     pids+=($!)
   done
@@ -68,7 +71,11 @@ pull() {
     fi
     (
       pull_with_retry "${source}" || exit 1
-      if [[ -n "${alias}" ]]; then
+      if [[ "${alias}" == *@sha256:* ]]; then
+        # Docker cannot tag a digest reference, and a loaded image loses its repository digests.
+        # With the content already present, pulling the reference fetches only its manifest.
+        pull_with_retry "${alias}" || exit 1
+      elif [[ -n "${alias}" ]]; then
         docker tag "${source}" "${alias}"
       fi
     ) &
@@ -77,7 +84,7 @@ pull() {
     while (($(jobs -rp | wc -l) >= 8)); do
       sleep 0.2
     done
-  done < <(all_images)
+  done < <(list_images)
   if ((${#pids[@]})); then
     wait_all "${pids[@]}" || {
       echo "::error::One or more images could not be pulled"
@@ -86,13 +93,14 @@ pull() {
   fi
 }
 
-# Saves exactly the images of the lists, under every name they carry, one tar per image id so an
+# Saves exactly the images of one list, under every name they carry, one tar per image id so an
 # image with two tags is stored once. Images built locally never enter: they are not in the lists.
 save() {
-  local source alias id ids=() pids=()
+  local list="$1" source alias id ids=() pids=() dir
   declare -A tags
-  rm -rf "${TARS}"
-  mkdir -p "${TARS}"
+  dir="${TARS}/${list}"
+  rm -rf "${dir}"
+  mkdir -p "${dir}"
   while read -r source alias; do
     id=$(docker image inspect --format '{{.Id}}' "${source}")
     id="${id#sha256:}"
@@ -100,25 +108,32 @@ save() {
       ids+=("${id}")
     fi
     tags[${id}]="${tags[${id}]:-} ${source}"
-    if [[ -n "${alias}" ]]; then
+    # A digest reference is not kept by docker load, so the pull step names the image again.
+    if [[ -n "${alias}" && "${alias}" != *@sha256:* ]]; then
       tags[${id}]="${tags[${id}]} ${alias}"
     fi
-  done < <(all_images)
+  done < <(list_images "${list}")
   for id in "${ids[@]}"; do
     # shellcheck disable=SC2086 # the tags never contain whitespace
-    docker save ${tags[${id}]} -o "${TARS}/${id}.tar" &
+    docker save ${tags[${id}]} -o "${dir}/${id}.tar" &
     pids+=($!)
   done
   wait_all "${pids[@]}"
-  du -sh "${TARS}"
+  du -sh "${dir}"
 }
 
 case "${1:-}" in
   load) load ;;
   pull) pull ;;
-  save) save ;;
+  save)
+    [[ " ${LISTS[*]} " == *" ${2:-} "* ]] || {
+      echo "usage: $0 save base|extra" >&2
+      exit 2
+    }
+    save "$2"
+    ;;
   *)
-    echo "usage: $0 load|pull|save" >&2
+    echo "usage: $0 load|pull|save <list>" >&2
     exit 2
     ;;
 esac

@@ -26,6 +26,8 @@ inputs:
       must list every other package image it deploys, or it pulls it from Docker Hub at run time. The
       same substrings select the optional public images (op-deployer, cdk, agglogger, bridge-hub,
       agglayer-dev-ui, zkevm-bridge-ui, agglayer-dashboard), matched against the name before the tag.
+      A full europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/... reference is taken
+      as is, for an image the job's args override. These images form the job's extra cache entry.
     required: false
     default: all
   save_cache:
@@ -150,9 +152,9 @@ runs:
       shell: bash
       run: gcloud auth configure-docker europe-west2-docker.pkg.dev
 
-    # The images of a job are the package images it deploys, the kurtosis core images and the public
-    # images (agglayer-contracts and toolbox for every job, the others when listed in extra_images).
-    # They are written to one list per kind, and the hash of the lists keys the image cache.
+    # The images of a job are split in two cached sets, each keyed on its own list: the base set,
+    # which every job uses (the kurtosis core images, postgres and lighthouse), and the job's extra
+    # set (its extra_images). Jobs share the base entry, and bumping one image rewrites one set only.
     - name: List images to pre pull
       id: images
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
@@ -167,7 +169,9 @@ runs:
         mkdir -p "${dir}"
 
         # Core images: "<ghcr.io image> <local name>" entries are pulled straight from ghcr.io, which
-        # carries linux/amd64 for them, and tagged back to the name the engine looks up.
+        # carries linux/amd64 for them, and tagged back to the name the engine looks up. A
+        # digest-pinned image keeps its Docker Hub reference as its name: cache-images.sh pulls
+        # that reference once the content is present, which fetches only its manifest.
         images=(
           "kurtosistech/engine:${INPUT_KURTOSIS_VERSION}"
           "kurtosistech/core:${INPUT_KURTOSIS_VERSION}"
@@ -180,46 +184,46 @@ runs:
           "ethpandaops/ethereum-genesis-generator:6.2.13"
           "mslipper/deployment-utils@sha256:4506b112e4261014329152b161997129e7ca577f39c85e59cfdfdcb47ab7b5cf"
         )
-        : > "${dir}/core.txt"
+        : > "${dir}/base.txt"
         for image in "${images[@]}"; do
           if [[ "${image}" == ghcr.io/* ]]; then
-            echo "${image}" >> "${dir}/core.txt"
-          elif [[ "${image}" == *@sha256:* ]]; then
-            # Docker refuses to create a tag whose reference carries a digest, and a digest-pinned
-            # image is already addressed by its digest downstream, so there is no alias to create.
-            echo "${registry}/${image}" >> "${dir}/core.txt"
+            echo "${image}" >> "${dir}/base.txt"
           else
-            echo "${registry}/${image} ${image}" >> "${dir}/core.txt"
+            echo "${registry}/${image} ${image}" >> "${dir}/base.txt"
           fi
         done
+        grep -E '/(postgres|sigp/lighthouse):' modified-images.txt >> "${dir}/base.txt" || true
 
-        # Public images, from the image names the package pins. Optional ones are matched against
-        # the part after /public/ up to the tag, so that "cdk" does not match op-deployer:...-cdk.
-        # The files come from the action's own checkout: a consumer such as agglayer/e2e checks
-        # kurtosis-cdk out into a subfolder, so the job's working directory has no src/.
+        # Optional public images, from the image names the package pins, matched against the part
+        # after /public/ up to the tag, so that "cdk" does not match op-deployer:...-cdk. The files
+        # come from the action's own checkout: a consumer such as agglayer/e2e checks kurtosis-cdk
+        # out into a subfolder, so the job's working directory has no src/.
         root=$(realpath "${GITHUB_ACTION_PATH}/../../..")
         grep -rhoE "${public}/[a-z0-9./-]+:[A-Za-z0-9._-]+" \
           "${root}/src/package_io/constants.star" "${root}/src/additional_services/agglayer_dashboard.star" \
-          | sort -u > "${dir}/public-all.txt"
-        grep -E '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" > "${dir}/public.txt"
-        grep -vE '/(agglayer-contracts|toolbox):' "${dir}/public-all.txt" \
-          | sed -E "s#^${public}/([^:]+):.*#\1 &#" > "${dir}/optional.txt"
+          | sort -u | sed -E "s#^${public}/([^:]+):.*#\1 &#" > "${dir}/optional.txt"
 
-        # Pull only the images the job deploys: the ones every job uses, plus the extra_images ones.
-        # An extra image that matches nothing is a typo or a stale entry: fail rather than skip it.
+        # The extra set: every package and optional image for "all", otherwise each extra_images
+        # entry, a substring of package or optional image names or a full public image reference
+        # (an image a job's args override). An entry that matches nothing is a typo or a stale
+        # entry: fail rather than skip it.
+        : > "${dir}/extra.txt"
         if [[ "${EXTRA_IMAGES}" == "all" ]]; then
-          cp modified-images.txt "${dir}/package.txt"
-          cut -d ' ' -f 2 "${dir}/optional.txt" >> "${dir}/public.txt"
+          cat modified-images.txt >> "${dir}/extra.txt"
+          cut -d ' ' -f 2 "${dir}/optional.txt" >> "${dir}/extra.txt"
         else
-          grep -E '/(postgres|sigp/lighthouse):' modified-images.txt > "${dir}/package.txt" || true
           for name in ${EXTRA_IMAGES}; do
             [[ "${name}" == "none" ]] && continue
+            if [[ "${name}" == "${public}/"* ]]; then
+              echo "${name}" >> "${dir}/extra.txt"
+              continue
+            fi
             matched=0
-            if grep -F -- "${name}" modified-images.txt >> "${dir}/package.txt"; then
+            if grep -F -- "${name}" modified-images.txt >> "${dir}/extra.txt"; then
               matched=1
             fi
             if awk -v name="${name}" 'index($1, name) { print $2; found = 1 } END { exit !found }' \
-              "${dir}/optional.txt" >> "${dir}/public.txt"; then
+              "${dir}/optional.txt" >> "${dir}/extra.txt"; then
               matched=1
             fi
             if ((matched == 0)); then
@@ -228,26 +232,38 @@ runs:
             fi
           done
         fi
-        for list in package core public; do
-          sort -u -o "${dir}/${list}.txt" "${dir}/${list}.txt"
-        done
-        cat "${dir}"/package.txt "${dir}"/core.txt "${dir}"/public.txt
+        sort -u -o "${dir}/base.txt" "${dir}/base.txt"
+        sort -u "${dir}/extra.txt" | grep -vxF -f "${dir}/base.txt" > "${dir}/extra.tmp" || true
+        mv "${dir}/extra.tmp" "${dir}/extra.txt"
+        cat "${dir}/base.txt" "${dir}/extra.txt"
 
-        hash=$(cat "${dir}"/package.txt "${dir}"/core.txt "${dir}"/public.txt \
-          <(echo "kurtosis ${INPUT_KURTOSIS_VERSION}") | sha256sum | cut -d ' ' -f 1)
-        echo "key=docker-images-v1-${RUNNER_OS}-${RUNNER_ARCH}-${hash}" >> "${GITHUB_OUTPUT}"
+        prefix="docker-images-v2-${RUNNER_OS}-${RUNNER_ARCH}"
+        base=$(cat "${dir}/base.txt" <(echo "kurtosis ${INPUT_KURTOSIS_VERSION}") | sha256sum | cut -d ' ' -f 1)
+        echo "base_key=${prefix}-base-${base}" >> "${GITHUB_OUTPUT}"
+        if [[ -s "${dir}/extra.txt" ]]; then
+          extra=$(sha256sum < "${dir}/extra.txt" | cut -d ' ' -f 1)
+          echo "extra_key=${prefix}-extra-${extra}" >> "${GITHUB_OUTPUT}"
+        fi
 
-    # Exact key only: an entry of another image set would hold the wrong images.
-    - name: Restore image cache
-      id: image-cache
+    # Exact keys only: an entry of another image set would hold the wrong images.
+    - name: Restore base image cache
+      id: base-cache
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ runner.temp }}/images/tars
-        key: ${{ steps.images.outputs.key }}
+        path: ${{ runner.temp }}/images/tars/base
+        key: ${{ steps.images.outputs.base_key }}
+
+    - name: Restore extra image cache
+      id: extra-cache
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && steps.images.outputs.extra_key != '' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/images/tars/extra
+        key: ${{ steps.images.outputs.extra_key }}
 
     - name: Load cached images
-      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && steps.image-cache.outputs.cache-hit == 'true' }}
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && (steps.base-cache.outputs.cache-hit == 'true' || steps.extra-cache.outputs.cache-hit == 'true') }}
       shell: bash
       env:
         IMAGE_DIR: ${{ runner.temp }}/images
@@ -261,23 +277,41 @@ runs:
         IMAGE_DIR: ${{ runner.temp }}/images
       run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" pull
 
-    # An entry is written once per image set: a hit is never saved again. The save failing must not
+    # Each entry is written once per image set: a hit is never saved again. A failed save must not
     # fail the job, whose images are already pulled.
-    - name: Save images
-      id: save-images
-      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.image-cache.outputs.cache-hit != 'true' }}
+    - name: Save base images
+      id: save-base
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.base-cache.outputs.cache-hit != 'true' }}
       continue-on-error: true
       shell: bash
       env:
         IMAGE_DIR: ${{ runner.temp }}/images
-      run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" save
+      run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" save base
 
-    - name: Save image cache
-      if: ${{ steps.save-images.outcome == 'success' }}
+    - name: Save base image cache
+      if: ${{ steps.save-base.outcome == 'success' }}
+      continue-on-error: true
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ runner.temp }}/images/tars
-        key: ${{ steps.images.outputs.key }}
+        path: ${{ runner.temp }}/images/tars/base
+        key: ${{ steps.images.outputs.base_key }}
+
+    - name: Save extra images
+      id: save-extra
+      if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' && inputs.save_cache == 'true' && steps.images.outputs.extra_key != '' && steps.extra-cache.outputs.cache-hit != 'true' }}
+      continue-on-error: true
+      shell: bash
+      env:
+        IMAGE_DIR: ${{ runner.temp }}/images
+      run: bash "${GITHUB_ACTION_PATH}/../../scripts/cache-images.sh" save extra
+
+    - name: Save extra image cache
+      if: ${{ steps.save-extra.outcome == 'success' }}
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/images/tars/extra
+        key: ${{ steps.images.outputs.extra_key }}
 
     - name: Display docker images
       if: ${{ steps.detect-fork.outputs.pull_gcr == 'true' }}
