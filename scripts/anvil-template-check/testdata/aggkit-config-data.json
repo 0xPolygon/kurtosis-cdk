@@ -193,7 +193,7 @@
   "sp1_prover_key": "bcdf20249abf0ed6d944c0288fad489e33f66b3960d9e6229c1cd214ed3bbe31",
   "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.9",
   "test_runner_claim_wait_duration": "20m",
-  "test_runner_image": "ghcr.io/agglayer/e2e:dda31ee",
+  "test_runner_image": "ghcr.io/agglayer/e2e:fd85ae9",
   "trigger_cert_mode": "ASAP",
   "use_agg_oracle_committee": false,
   "use_agg_oracle_committee_v2": false,

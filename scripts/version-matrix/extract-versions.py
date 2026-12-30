@@ -400,8 +400,9 @@ class VersionMatrixExtractor:
             version_source_url=version_url, latest_version_source_url=latest_url,
             status=status, core=False,
         )
+        # A pin on the newest published build stays pinned too: there is no newer image to move to.
         self._apply_pins("additional", {spec["name"]: component},
-                         head_tracked=bool(spec.get("head")))
+                         head_tracked=bool(spec.get("head") or spec.get("registry")))
         return component
 
     def _get_newest_published_commit(self, image: str, repo: str) -> Optional[str]:

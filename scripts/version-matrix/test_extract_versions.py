@@ -71,6 +71,13 @@ class ExtraImageTest(unittest.TestCase):
         self.assertIn("no longer publishes images", component.pin_reason)
         self.assertEqual(component.latest_version_source_url, "https://github.com/agglayer/e2e/commit/fd85ae9")
 
+    def test_registry_mode_pin_on_the_newest_build_keeps_its_reason(self):
+        spec = {"name": "agglayer-e2e", "commit_repo": "agglayer/e2e", "registry": True}
+        with mock.patch.object(self.extractor, "_get_newest_published_commit", return_value="fd85ae9"):
+            component = self.extractor._extra_image("test_runner_image", "ghcr.io/agglayer/e2e:fd85ae9", spec)
+        self.assertEqual(component.status, "pinned")
+        self.assertIn("no longer publishes images", component.pin_reason)
+
     def test_registry_mode_on_the_only_published_build(self):
         spec = {"name": "bridge-hub-api", "commit_repo": "agglayer/agglayer-bridge-hub-api", "registry": True}
         with mock.patch.object(self.extractor, "_get_newest_published_commit", return_value="2a71905"):

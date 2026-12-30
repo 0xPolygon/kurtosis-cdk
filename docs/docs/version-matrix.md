@@ -185,7 +185,7 @@ Everything else: databases, observability, utility images and the status checker
 | agglayer-dashboard | v4fixed | N/A | N/A |
 | agglayer-dev-ui | [844bfbc](https://github.com/agglayer/agglayer-dev-ui/commit/844bfbc) | [844bfbc](https://github.com/agglayer/agglayer-dev-ui/commit/844bfbc) | ✅ up to date |
 | agglayer-dev-ui-aggkit | [0.1.3](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.3) | [0.1.3](https://github.com/agglayer/agglayer-dev-ui/releases/tag/v0.1.3) | ✅ up to date |
-| agglayer-e2e | [dda31ee](https://github.com/agglayer/e2e/commit/dda31ee) | [fd85ae9](https://github.com/agglayer/e2e/commit/fd85ae9) | 📌 pinned — agglayer/e2e no longer publishes images; CI overwrites the runner's /opt/e2e with a fresh checkout of the pinned ref. |
+| agglayer-e2e | [fd85ae9](https://github.com/agglayer/e2e/commit/fd85ae9) | [fd85ae9](https://github.com/agglayer/e2e/commit/fd85ae9) | 📌 pinned — agglayer/e2e no longer publishes images; CI overwrites the runner's /opt/e2e with a fresh checkout of the pinned ref. |
 | agglogger | bf1f8c1 | N/A | N/A |
 | arpeggio | v0.0.1 | N/A | N/A |
 | assertoor | [49a91cd](https://github.com/ethpandaops/assertoor/commit/49a91cd) | [9e5c3c4](https://github.com/ethpandaops/assertoor/commit/9e5c3c4) | 📌 pinned — v0.1.2 cannot decode Gloas blocks of the local L1, pinned to a master build until a release does. |
