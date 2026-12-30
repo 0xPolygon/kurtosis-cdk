@@ -1,4 +1,4 @@
-FROM ghcr.io/0xpolygon/status-checker:v0.2.10
+FROM ghcr.io/0xpolygon/status-checker:v0.2.12
 LABEL author="devtools@polygon.technology"
 LABEL description="Helper image for offline status-checker environments"
 

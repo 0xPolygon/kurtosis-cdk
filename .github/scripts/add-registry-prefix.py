@@ -25,8 +25,6 @@ class RegistryPrefixAdder:
         self.constants_path = constants_path
         self.registry_prefix = registry_prefix.rstrip('/')
         self.skip_registries = [
-            # polygon devtools artifacts registry
-            'europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public',
             # oplabs tools artifacts registry
             'us-docker.pkg.dev/oplabs-tools-artifacts/images',
             # github cloud registry

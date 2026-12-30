@@ -1,7 +1,7 @@
 ports_package = import_module("../chain/shared/ports.star")
 
 
-AGGLAYER_DASHBOARD_IMAGE = "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-dashboard:v4fixed"
+AGGLAYER_DASHBOARD_IMAGE = "ghcr.io/0xpolygon/kurtosis-cdk-agglayer-dashboard:v4fixed"
 CONFIG_PATH = "/etc/dasboard"
 CONFIG_FILE = "config.json"
 DASHBOARD_PORT = 8000

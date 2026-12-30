@@ -116,8 +116,6 @@ CORE_PACKAGES = {
 #   commit_repo: repository the commit-sha image tag points into
 #   head:        the image is a build of the commit_repo default branch, so the
 #                latest version is that branch's HEAD
-#   registry:    the image is tagged with commit shas on Artifact Registry, so
-#                the latest version is the last tag uploaded there
 # An image without any of these is listed with no latest version and no status.
 EXTRA_IMAGES = {
     "db_image": {"name": "postgres"},
@@ -125,14 +123,17 @@ EXTRA_IMAGES = {
     "zkevm_bridge_proxy_image": {"name": "haproxy"},
     "mitm_image": {"name": "mitmproxy", "repo": "mitmproxy/mitmproxy", "tag_prefix": "v"},
     "test_runner_image": {"name": "e2e-test-runner", "commit_repo": "agglayer/e2e"},
-    "agglayer_dev_ui_image": {"name": "agglayer-dev-ui", "registry": True},
+    # Built by publish-images at the pinned commit of commit_repo: a new commit is a new build, so
+    # these are not bumped to the branch HEAD.
+    "agglayer_dev_ui_image": {"name": "agglayer-dev-ui", "commit_repo": "agglayer/agglayer-dev-ui"},
     "agglayer_dev_ui_aggkit_image": {"name": "agglayer-dev-ui-aggkit", "repo": "agglayer/agglayer-dev-ui",
                                      "tag_prefix": "v"},
-    "agglogger_image": {"name": "agglogger", "registry": True},
-    "bridge_hub_api_image": {"name": "bridge-hub-api", "registry": True},
-    "bridge_hub_consumer_image": {"name": "bridge-hub-consumer", "registry": True},
-    "bridge_hub_autoclaim_image": {"name": "bridge-hub-autoclaim", "registry": True},
-    "zkevm_bridge_ui_image": {"name": "zkevm-bridge-ui", "registry": True},
+    # Built by hand from an internal repository: no upstream signal.
+    "agglogger_image": {"name": "agglogger"},
+    "bridge_hub_api_image": {"name": "bridge-hub-api", "commit_repo": "agglayer/agglayer-bridge-hub-api"},
+    "bridge_hub_consumer_image": {"name": "bridge-hub-consumer", "commit_repo": "agglayer/agglayer-bridge-hub-api"},
+    "bridge_hub_autoclaim_image": {"name": "bridge-hub-autoclaim", "commit_repo": "agglayer/agglayer-bridge-hub-api"},
+    "zkevm_bridge_ui_image": {"name": "zkevm-bridge-ui", "commit_repo": "0xPolygon/zkevm-bridge-ui"},
     "PROMETHEUS_IMAGE": {"name": "prometheus", "repo": "prometheus/prometheus", "tag_prefix": "v"},
     "GRAFANA_IMAGE": {"name": "grafana", "repo": "grafana/grafana", "tag_prefix": "v"},
     "PANOPTICHAIN_IMAGE": {"name": "panoptichain", "repo": "0xPolygon/panoptichain", "tag_prefix": "v"},
@@ -360,10 +361,6 @@ class VersionMatrixExtractor:
             latest = self._get_latest_release(repo, prefix)
             latest_url = f"https://github.com/{repo}/releases/tag/{prefix}{latest}" if latest else None
             status = self._determine_semver_status(version, latest)
-        elif spec.get("registry"):
-            latest = self._get_latest_uploaded_tag(image)
-            status = (None if not latest else
-                      "up to date" if version == latest else "behind")
         elif spec.get("head"):
             head, _ = self._get_head_version(spec["commit_repo"])
             if head:
@@ -395,25 +392,6 @@ class VersionMatrixExtractor:
         if tag_prefix and tag.startswith(tag_prefix):
             return tag[len(tag_prefix):]
         return tag.lstrip("v") if tag_prefix else tag
-
-    @staticmethod
-    def _get_latest_uploaded_tag(image: str) -> Optional[str]:
-        """Most recently uploaded commit-sha tag of an Artifact Registry image, read
-        anonymously (Docker Registry v2 API). Sha tags cannot be ordered, and the
-        upload time is a GCR extension: without it the newest tag cannot be told."""
-        host, _, rest = image.partition("/")
-        repository = rest.rsplit(":", 1)[0]
-        # A failure raises, for the same reason as GitHubError.
-        response = requests.get(f"https://{host}/v2/{repository}/tags/list",
-                                params={"n": 1000}, timeout=30)
-        response.raise_for_status()
-        body = response.json()
-        uploaded = {tag: int(manifest["timeUploadedMs"])
-                    for manifest in body.get("manifest", {}).values()
-                    if "timeUploadedMs" in manifest
-                    for tag in manifest.get("tag", [])
-                    if re.fullmatch(r"[0-9a-f]{7,40}", tag)}
-        return max(uploaded, key=uploaded.get) if uploaded else None
 
     @staticmethod
     def _determine_semver_status(version: str, latest: Optional[str]) -> Optional[str]:

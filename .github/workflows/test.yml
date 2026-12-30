@@ -213,7 +213,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: op-deployer agglogger agglayer-dashboard
+          extra_images: op-deployer agglayer-dashboard
           save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
@@ -267,18 +267,18 @@ jobs:
             # Images the job deploys beyond the base set of postgres, lighthouse and the kurtosis
             # core images (see the kurtosis-pre-run action). The stateless executor runs when
             # erigon_strict_mode is on, which is the default: only the cdk-erigon sovereign configs
-            # turn it off. Every job deploys the default additional services, which are agglogger
-            # and the dashboard; the cdk node runs on the rollup and validium consensus, op-deployer
-            # on the op-reth stack.
+            # turn it off. Every job deploys the default additional services, agglogger and the
+            # dashboard; agglogger is not pre-pulled while it stays on the Artifact Registry. The cdk
+            # node runs on the rollup and validium consensus, op-deployer on the op-reth stack.
             case "${job_name}" in
-              cdk-erigon-rollup|cdk-erigon-validium|anvil-rollup) extra_images="zkevm-prover cdk agglogger agglayer-dashboard" ;;
-              besu-*) extra_images="besu agglogger agglayer-dashboard" ;;
-              op-reth-*) extra_images="op-deployer agglogger agglayer-dashboard" ;;
-              *) extra_images="agglogger agglayer-dashboard" ;;
+              cdk-erigon-rollup|cdk-erigon-validium|anvil-rollup) extra_images="zkevm-prover cdk agglayer-dashboard" ;;
+              besu-*) extra_images="besu agglayer-dashboard" ;;
+              op-reth-*) extra_images="op-deployer agglayer-dashboard" ;;
+              *) extra_images="agglayer-dashboard" ;;
             esac
-            # A public image the args file overrides (e.g. the sovereign-pessimistic aggkit) is
-            # pulled at run time unless it is listed too.
-            overrides=$(grep -oE 'europe-west2-docker\.pkg\.dev/prj-polygonlabs-devtools-dev/public/[a-z0-9./-]+:[A-Za-z0-9._-]+' "${file_path}" | sort -u | tr '\n' ' ' || true)
+            # An image of this repository the args file overrides (e.g. the sovereign-pessimistic
+            # aggkit) is pulled at run time unless it is listed too.
+            overrides=$(grep -oE 'ghcr\.io/0xpolygon/kurtosis-cdk-[a-z0-9./-]+:[A-Za-z0-9._-]+' "${file_path}" | sort -u | tr '\n' ' ' || true)
             extra_images="${extra_images} ${overrides}"
             extra_images="${extra_images% }"
             echo "{\"name\": \"$job_name\", \"path\": \"$file_path\", \"extra_images\": \"$extra_images\"}"
@@ -355,7 +355,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: op-deployer agglogger agglayer-dashboard
+          extra_images: op-deployer agglayer-dashboard
           save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
@@ -445,7 +445,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: mongo haproxy op-deployer agglogger bridge-hub agglayer-dev-ui zkevm-bridge-ui
+          extra_images: mongo haproxy op-deployer bridge-hub agglayer-dev-ui zkevm-bridge-ui
           save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Kurtosis run
@@ -548,7 +548,7 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
-          extra_images: op-deployer agglogger agglayer-dashboard
+          extra_images: op-deployer agglayer-dashboard
           save_cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Deploy local L1 chain

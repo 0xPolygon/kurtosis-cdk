@@ -137,7 +137,7 @@ DEFAULT_IMAGES = {
     "agglayer_contracts_image": "ghcr.io/0xpolygon/kurtosis-cdk-agglayer-contracts:v12.2.3-r3",
     # Used by bridge_ui_backend "bridge_hub" (ui.star run_server): a container that
     # reads a rendered config.ts. Not the same image as agglayer_dev_ui_aggkit_image.
-    "agglayer_dev_ui_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/agglayer-dev-ui:844bfbc",
+    "agglayer_dev_ui_image": "ghcr.io/0xpolygon/kurtosis-cdk-agglayer-dev-ui:844bfbc",
     # agglayer-dev-ui for bridge_ui_backend "aggkit" (ui.star run_dev_ui): an
     # nginx image configured through a mounted /etc/agglayer-dev-ui/config.json,
     # whose strict schema is rendered by
@@ -149,16 +149,16 @@ DEFAULT_IMAGES = {
     # "Method not found" and agglayer then panics.
     "anvil_image": "ghcr.io/foundry-rs/foundry:v1.11.0",
     "besu_image": "hyperledger/besu:26.12.1",
-    "bridge_hub_api_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-api:2a71905",
-    "bridge_hub_consumer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-consumer:2a71905",
-    "bridge_hub_autoclaim_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/bridge-hub-autoclaim:2a71905",
+    "bridge_hub_api_image": "ghcr.io/0xpolygon/kurtosis-cdk-bridge-hub-api:2a71905",
+    "bridge_hub_consumer_image": "ghcr.io/0xpolygon/kurtosis-cdk-bridge-hub-consumer:2a71905",
+    "bridge_hub_autoclaim_image": "ghcr.io/0xpolygon/kurtosis-cdk-bridge-hub-autoclaim:2a71905",
     "cdk_erigon_image": "ghcr.io/0xpolygon/cdk-erigon:v2.61.24",
     # Type 1 cdk-erigon sovereign image.
     # The cdk_erigon_sovereign_image is provided for reference only and is not actively used in this package.
     # For example: .github/tests/cdk-erigon/sovereign-ecdsa-multisig.yml
     "cdk_erigon_sovereign_image": "ghcr.io/0xpolygon/cdk-erigon:v2.65.0-RC3",
     # cdk 0.5.4 patched to use node-reported L1 block hashes (go-ethereum 1.15 does not hash Amsterdam headers).
-    "cdk_node_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/cdk:v0.5.4-cdk-amsterdam",
+    "cdk_node_image": "ghcr.io/0xpolygon/kurtosis-cdk-cdk:v0.5.4-cdk-amsterdam",
     "db_image": "postgres:17.12",
     "mongodb_image": "mongo:7.0.50",
     "geth_image": "ethereum/client-go:v1.17.12",
@@ -166,19 +166,19 @@ DEFAULT_IMAGES = {
     "lighthouse_image": "sigp/lighthouse:v9.0.0",
     "mitm_image": "ghcr.io/mitmproxy/mitmproxy:12.3.2",
     "op_batcher_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-batcher:v1.19.1",
-    "op_contract_deployer_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/op-deployer:v0.10.2-cdk",
+    "op_contract_deployer_image": "ghcr.io/0xpolygon/kurtosis-cdk-op-deployer:v0.10.2-cdk",
     "op_reth_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
     "op_node_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
     "op_proposer_image": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-proposer:v1.18.0",
     # aggkit-prover embeds the op-succinct v3.10.0 vkeys; it gets this image's vkeys
     # through its config overrides (see aggkit_prover.star).
     "op_succinct_proposer_image": "ghcr.io/succinctlabs/op-succinct/op-succinct-agglayer:v4.11.0",
-    "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.10",
+    "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.12",
     "test_runner_image": "ghcr.io/agglayer/e2e:dda31ee",
     "cdk_data_availability_image": "ghcr.io/0xpolygon/cdk-data-availability:0.0.13",
     "zkevm_bridge_proxy_image": "haproxy:3.2-bookworm",
     "zkevm_bridge_service_image": "ghcr.io/0xpolygon/zkevm-bridge-service:v0.6.4-RC5",
-    "zkevm_bridge_ui_image": "europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public/zkevm-bridge-ui:3f1a3a0",
+    "zkevm_bridge_ui_image": "ghcr.io/0xpolygon/kurtosis-cdk-zkevm-bridge-ui:3f1a3a0",
     "zkevm_pool_manager_image": "ghcr.io/0xpolygon/zkevm-pool-manager:0.1.3",
     "zkevm_prover_image": "hermeznetwork/zkevm-prover:v8.0.0-RC16-fork.12",
 }

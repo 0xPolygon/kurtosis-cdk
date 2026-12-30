@@ -123,9 +123,9 @@ The additional images include the databases, the observability stack and the
 helper services, declared either in `DEFAULT_IMAGES` or as `*_IMAGE` constants in
 `src/additional_services/`. They are listed in `EXTRA_IMAGES`, which says how
 each one is tracked: the latest GitHub release of its repository (mind the tag
-prefix), the last tag uploaded to Artifact Registry for images tagged with commit
-shas, or nothing when there is no upstream signal (databases, an image tagged
-`v4fixed`).
+prefix), the pinned commit for images this repository builds from an upstream
+commit (linked, with no latest version: a new commit is a new build), or nothing
+when there is no upstream signal (databases, an image tagged `v4fixed`, agglogger).
 
 The latest version of an OP Stack component is the highest stable
 `<component>/vX.Y.Z` tag of the monorepo, not its GitHub releases: a tag can
