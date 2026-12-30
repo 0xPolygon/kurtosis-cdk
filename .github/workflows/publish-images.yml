@@ -1,8 +1,7 @@
 # Builds the images this package maintains in docker/ and publishes them to GHCR
 # (ghcr.io/0xpolygon/kurtosis-cdk-<image>), with the tags pinned in docker/Makefile.
 # A tag that already exists on GHCR is never overwritten: bump it in the Makefile.
-# `mirror` copies the Makefile's MIRRORED_IMAGES from the GCR public registry to GHCR as is,
-# skipping the tags already there.
+# agglogger is built and pushed by hand (docker/Makefile, publish-agglogger): its source is internal.
 # The publish job waits for a reviewer of the publish-images environment to approve it.
 # No other workflow calls or waits on this one, so a pending approval blocks nothing else.
 
@@ -20,7 +19,15 @@ on:
           - all
           - agglayer-contracts
           - toolbox
-          - mirror
+          - agglayer-dashboard
+          - agglayer-dev-ui
+          - aggkit
+          - bridge-hub-api
+          - bridge-hub-autoclaim
+          - bridge-hub-consumer
+          - cdk
+          - op-deployer
+          - zkevm-bridge-ui
 
 permissions:
   contents: read
@@ -33,7 +40,7 @@ jobs:
   publish:
     environment: publish-images
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: read
       packages: write
@@ -60,12 +67,9 @@ jobs:
         env:
           SELECTED: ${{ inputs.image }}
         run: |
-          if [[ "${SELECTED}" == "mirror" ]]; then
-            make -C docker mirror-public-images
-            exit 0
-          fi
           if [[ "${SELECTED}" == "all" ]]; then
-            images=(agglayer-contracts toolbox)
+            images=(agglayer-contracts toolbox agglayer-dashboard agglayer-dev-ui aggkit bridge-hub-api
+              bridge-hub-autoclaim bridge-hub-consumer cdk op-deployer zkevm-bridge-ui)
           else
             images=("${SELECTED}")
           fi

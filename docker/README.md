@@ -2,26 +2,9 @@
 
 ## Publishing
 
-`agglayer-contracts` and `toolbox` are published to GHCR as `ghcr.io/0xpolygon/kurtosis-cdk-<image>`, with the tags set in the [Makefile](Makefile), by the `publish-images` workflow: run it from the Actions tab (`workflow_dispatch`, one image or `all`). It builds and pushes each image with `make publish-<image>` (BuildKit, labelled with this repository as its source) and refuses to overwrite a tag that is already published, so bump the tag in the Makefile first. The publish job runs in the `publish-images` environment: it starts only once a required reviewer of that environment approves the run (Actions tab, the run, Review deployments). A new GHCR package is private until someone with admin rights on the 0xPolygon organisation makes it public in its package settings; Kurtosis cannot pull it before that.
+Every image is built and published to GHCR as `ghcr.io/0xpolygon/kurtosis-cdk-<image>`, with the tags set in the [Makefile](Makefile), by the `publish-images` workflow: run it from the Actions tab (`workflow_dispatch`, one image or `all`). It builds and pushes each image with `make publish-<image>` (BuildKit, labelled with this repository as its source) and refuses to overwrite a tag that is already published, so bump the tag in the Makefile first. The publish job runs in the `publish-images` environment: it starts only once a required reviewer of that environment approves the run (Actions tab, the run, Review deployments). A new GHCR package is private until someone with admin rights on the 0xPolygon organisation makes it public in its package settings; Kurtosis cannot pull it before that.
 
-The images listed in `MIRRORED_IMAGES` in the [Makefile](Makefile) are not built here yet: the same workflow's `mirror` choice copies their pinned tags as is from the Google Cloud registry to `ghcr.io/0xpolygon/kurtosis-cdk-<image>`, skipping the tags already there. They are still pushed by hand to the Google Cloud registry first:
-
-1. Authenticate with GCR using your Google account
-
-```bash
-gcloud auth login
-gcloud config set project prj-polygonlabs-devtools-dev
-gcloud auth configure-docker
-```
-
-2. Push the image to GCR.
-
-```bash
-gcr_registry="europe-west2-docker.pkg.dev/prj-polygonlabs-devtools-dev/public"
-gcp_image_name="${gcr_registry}/${image_name}"
-docker tag "${image_name}" "${gcp_image_name}"
-docker push "${gcp_image_name}"
-```
+`agglayer-contracts`, `toolbox`, `agglogger` and the two UIs are built from a Dockerfile in this folder. The others are built from their upstream repository at the commit pinned in the Makefile, with that repository's own Dockerfile: `agglayer-dashboard` ([xavier-romero/agglayer-dashboard](https://github.com/xavier-romero/agglayer-dashboard)), `aggkit` and `cdk` ([leovct/aggkit](https://github.com/leovct/aggkit), [leovct/cdk](https://github.com/leovct/cdk), patched for Glamsterdam L1 headers), `bridge-hub-*` ([agglayer/agglayer-bridge-hub-api](https://github.com/agglayer/agglayer-bridge-hub-api)) and `op-deployer` ([leovct/optimism](https://github.com/leovct/optimism), see the OP-Deployer section). `agglogger` is the exception: its source, `0xPolygon/jhilliard`, is an internal repository the workflow cannot read without a token, so it is built and pushed by hand from a local checkout with `make publish-agglogger JHILLIARD=<checkout>`, which builds the pinned commit from `git archive` and leaves the checkout as it is.
 
 ## Agglayer/ZkEVM Contracts
 
@@ -40,7 +23,7 @@ docker build --tag $image_name --file agglayer-contracts.Dockerfile .
 
 ## OP-Deployer
 
-TODO
+Built from [leovct/optimism](https://github.com/leovct/optimism), which carries the `--predeployed-file` patch on an `op-deployer/<version>-cdk` branch, with the monorepo's `ops/docker/op-stack-go/Dockerfile` (`op-deployer-target`). Its runtime base, `dhi.io/alpine-base` (Docker Hardened Images), needs a registry login, so the build swaps in `alpine` of the same version through a BuildKit named context. amd64 only.
 
 ## Utility Images
 
@@ -67,6 +50,4 @@ docker build --tag "${image_name}" --file docker/status-checker-cdk.Dockerfile .
 
 ### Agglayer Dashboard
 
-Build and create image from here:
-
-Repository: <https://github.com/xavier-romero/agglayer-dashboard>
+Built from <https://github.com/xavier-romero/agglayer-dashboard> (see Publishing).
