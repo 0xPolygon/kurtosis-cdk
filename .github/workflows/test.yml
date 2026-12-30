@@ -142,7 +142,6 @@ jobs:
             --exclude-path docs/node_modules/
             --exclude file://
             --exclude https://github.com/0xPolygon/kurtosis-cdk
-            --exclude https://github.com/0xPolygon/arpeggio
             --exclude https://www.blockscout.com/
             --exclude https://optimistic.etherscan.io/
             --exclude https://unix.stackexchange.com/questions/65475/ephemeral-port-what-is-it-and-what-does-it-do
@@ -474,15 +473,6 @@ jobs:
             sleep 5
           done
           echo "✅ aggkit bridge REST API serves /bridge/v1"
-
-      - name: Verify arpeggio rpc
-        run: |
-          result=$(yq '.args.additional_services | contains(["arpeggio"])' ./.github/tests/additional-services.yml)
-          if [ "$result" = "true" ]; then
-            cast bn --rpc-url $(kurtosis port print "${ENCLAVE_NAME}" arpeggio-001 rpc)
-          else
-            echo "Arpeggio is not deployed."
-          fi
 
       - name: Verify blutgang rpc
         run: |

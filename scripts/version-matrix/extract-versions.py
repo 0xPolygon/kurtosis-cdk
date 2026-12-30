@@ -160,7 +160,6 @@ EXTRA_IMAGES = {
                         "tag_prefix": "master-", "head": True},
     "ERPC_IMAGE": {"name": "erpc", "repo": "erpc/erpc"},
     "BLUTGANG_IMAGE": {"name": "blutgang", "repo": "rainshowerLabs/blutgang", "tag_prefix": "Blutgang-"},
-    "ARPEGGIO_IMAGE": {"name": "arpeggio"},
     # Tagged `v4fixed`, built from xavier-romero/agglayer-dashboard, which has no tag or release:
     # no version to compare.
     "AGGLAYER_DASHBOARD_IMAGE": {"name": "agglayer-dashboard", "source": "agglayer-dashboard"},
