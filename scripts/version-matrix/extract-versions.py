@@ -123,15 +123,17 @@ CORE_PACKAGES = {
 #   line:        an official Docker Hub image pinned to a release line, given as its
 #                number of leading version components (postgres 17 is 1, mongo 7.0
 #                is 2): the latest version is the newest tag of that line
-#   version_url: the deployed version's link, for a tag that names no release or commit
-#   note:        a remark shown after the status
+#   source:      `<image>_SOURCE` of docker/Makefile, a git URL pinned to the commit the
+#                image is built from: the deployed version links that commit, for a tag that
+#                names no release or commit
+#   note:        a remark shown after the status, as (pin suffix it is about, text)
 # An image without any of these is listed with no latest version and no status.
 EXTRA_IMAGES = {
     "db_image": {"name": "postgres", "line": 1},
     "mongodb_image": {"name": "mongodb", "line": 2},
     "zkevm_bridge_proxy_image": {
         "name": "haproxy", "line": 2,
-        "note": "Debian bookworm images are frozen since 2025-08-12: newer 3.2 releases are trixie and alpine only.",
+        "note": ("-bookworm", "Debian bookworm images are frozen since 2025-08-12: newer 3.2 releases are trixie and alpine only."),
     },
     "mitm_image": {"name": "mitmproxy", "repo": "mitmproxy/mitmproxy", "tag_prefix": "v"},
     "test_runner_image": {"name": "agglayer-e2e", "commit_repo": "agglayer/e2e", "registry": True},
@@ -161,10 +163,7 @@ EXTRA_IMAGES = {
     "ARPEGGIO_IMAGE": {"name": "arpeggio"},
     # Tagged `v4fixed`, built from xavier-romero/agglayer-dashboard, which has no tag or release:
     # no version to compare.
-    "AGGLAYER_DASHBOARD_IMAGE": {
-        "name": "agglayer-dashboard",
-        "version_url": "https://github.com/xavier-romero/agglayer-dashboard/commit/b8bf1ddce07f1a72cd46821d3de577773646480c",
-    },
+    "AGGLAYER_DASHBOARD_IMAGE": {"name": "agglayer-dashboard", "source": "agglayer-dashboard"},
 }
 
 # DEFAULT_IMAGES entries left out on purpose, with the reason.
@@ -404,7 +403,8 @@ class VersionMatrixExtractor:
             status = None
         if spec.get("commit_repo"):
             version_url = f"https://github.com/{spec['commit_repo']}/commit/{version}"
-        version_url = spec.get("version_url", version_url)
+        if spec.get("source"):
+            version_url = self._makefile_source_commit_url(spec["source"]) or version_url
         component = ComponentVersion(
             version=version, image=image, latest_version=latest,
             version_source_url=version_url, latest_version_source_url=latest_url,
@@ -413,9 +413,16 @@ class VersionMatrixExtractor:
         # A pin on the newest published build stays pinned too: there is no newer image to move to.
         self._apply_pins("additional", {spec["name"]: component},
                          head_tracked=bool(spec.get("head") or spec.get("registry")))
-        if spec.get("note") and not component.pin_reason:
-            component.pin_reason = spec["note"]
+        if spec.get("note") and tag.endswith(spec["note"][0]) and not component.pin_reason:
+            component.pin_reason = spec["note"][1]
         return component
+
+    def _makefile_source_commit_url(self, image: str) -> Optional[str]:
+        """Commit URL of the GitHub git context docker/Makefile builds the image from."""
+        makefile = (self.repo_root / "docker" / "Makefile").read_text()
+        match = re.search(rf"^{re.escape(image)}_SOURCE := https://github\.com/(\S+?)\.git\\?#([0-9a-f]{{40}})$",
+                          makefile, re.MULTILINE)
+        return f"https://github.com/{match.group(1)}/commit/{match.group(2)}" if match else None
 
     def _get_newest_published_commit(self, image: str, repo: str) -> Optional[str]:
         """Newest commit of repo that has a commit-sha tag in the image's registry.
