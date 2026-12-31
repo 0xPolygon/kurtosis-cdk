@@ -202,7 +202,7 @@
   "use_previously_deployed_contracts": false,
   "zkevm_bridge_grpc_port": 9090,
   "zkevm_bridge_metrics_port": 8090,
-  "zkevm_bridge_proxy_image": "haproxy:3.2-bookworm",
+  "zkevm_bridge_proxy_image": "haproxy:3.2.31-alpine",
   "zkevm_bridge_rpc_port": 8080,
   "zkevm_bridge_service_image": "ghcr.io/0xpolygon/zkevm-bridge-service:v0.6.4-RC2",
   "zkevm_bridge_ui_image": "ghcr.io/0xpolygon/kurtosis-cdk-zkevm-bridge-ui:3f1a3a0",

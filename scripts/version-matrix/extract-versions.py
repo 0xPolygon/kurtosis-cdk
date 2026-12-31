@@ -126,15 +126,11 @@ CORE_PACKAGES = {
 #   source:      `<image>_SOURCE` of docker/Makefile, a git URL pinned to the commit the
 #                image is built from: the deployed version links that commit, for a tag that
 #                names no release or commit
-#   note:        a remark shown after the status, as (pin suffix it is about, text)
 # An image without any of these is listed with no latest version and no status.
 EXTRA_IMAGES = {
     "db_image": {"name": "postgres", "line": 1},
     "mongodb_image": {"name": "mongodb", "line": 2},
-    "zkevm_bridge_proxy_image": {
-        "name": "haproxy", "line": 2,
-        "note": ("-bookworm", "Debian bookworm images are frozen since 2025-08-12: newer 3.2 releases are trixie and alpine only."),
-    },
+    "zkevm_bridge_proxy_image": {"name": "haproxy", "line": 2},
     "mitm_image": {"name": "mitmproxy", "repo": "mitmproxy/mitmproxy", "tag_prefix": "v"},
     "test_runner_image": {"name": "agglayer-e2e", "commit_repo": "agglayer/e2e", "registry": True},
     # Built by publish-images at the pinned commit of commit_repo: a new commit is a new build, so
@@ -412,8 +408,6 @@ class VersionMatrixExtractor:
         # A pin on the newest published build stays pinned too: there is no newer image to move to.
         self._apply_pins("additional", {spec["name"]: component},
                          head_tracked=bool(spec.get("head") or spec.get("registry")))
-        if spec.get("note") and tag.endswith(spec["note"][0]) and not component.pin_reason:
-            component.pin_reason = spec["note"][1]
         return component
 
     def _makefile_source_commit_url(self, image: str) -> Optional[str]:

@@ -474,6 +474,53 @@ jobs:
           done
           echo "✅ aggkit bridge REST API serves /bridge/v1"
 
+      - name: Verify the bridge UI proxies route every path
+        run: |
+          # The other steps reach the services directly: these requests go through
+          # the haproxy containers, so a config or image the proxy cannot serve fails here.
+          fail() {
+            echo "❌ $1"
+            shift
+            curl -si "$@" || true
+            exit 1
+          }
+          expect_status() {
+            local name="$1" url="$2" want="$3" got
+            got=$(curl -s -o /dev/null -w '%{http_code}' "${url}")
+            [[ "${got}" == "${want}" ]] || fail "${name}: ${url} answered ${got}, want ${want}" "${url}"
+            echo "✅ ${name}: ${url} answered ${got}"
+          }
+          expect_block_number() {
+            local name="$1" url="$2" body='{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}'
+            curl -sf -X POST -H 'Content-Type: application/json' -d "${body}" "${url}" | jq -e '.result' >/dev/null \
+              || fail "${name}: ${url} did not return a block number" -X POST -H 'Content-Type: application/json' -d "${body}" "${url}"
+            echo "✅ ${name}: ${url} returns a block number"
+          }
+
+          for svc in bridge_ui zkevm_bridge_ui; do
+            if [[ "$(yq ".args.additional_services | contains([\"${svc}\"])" ./.github/tests/additional-services.yml)" != "true" ]]; then
+              echo "${svc} is not deployed."
+              continue
+            fi
+            if [[ "${svc}" == "bridge_ui" ]]; then
+              # Bridge hub backend (the default): dev UI, both RPCs and the bridge hub API.
+              proxy=$(kurtosis port print "${ENCLAVE_NAME}" agglayer-dev-ui-proxy-001 http)
+              expect_status "${svc} default backend" "${proxy}/" 200
+              expect_block_number "${svc}" "${proxy}/l1rpc"
+              expect_block_number "${svc}" "${proxy}/l2rpc"
+              # /docs is bridge-hub-api's own page: the dev UI behind the default backend 404s it.
+              curl -sf "${proxy}/bridgehubapi/docs" | grep -q 'Bridge Hub API' \
+                || fail "${svc} bridge hub API: ${proxy}/bridgehubapi/docs is not the bridge hub API docs" "${proxy}/bridgehubapi/docs"
+              echo "✅ ${svc} bridge hub API: ${proxy}/bridgehubapi/docs is served by bridge-hub-api"
+            else
+              proxy=$(kurtosis port print "${ENCLAVE_NAME}" zkevm-bridge-proxy-001 web-ui)
+              expect_status "${svc} default backend" "${proxy}/" 200
+              expect_block_number "${svc}" "${proxy}/l1rpc"
+              expect_block_number "${svc}" "${proxy}/l2rpc"
+              expect_status "${svc} bridge service" "${proxy}/bridgeservice/healthz" 200
+            fi
+          done
+
       - name: Verify blutgang rpc
         run: |
           result=$(yq '.args.additional_services | contains(["blutgang"])' ./.github/tests/additional-services.yml)

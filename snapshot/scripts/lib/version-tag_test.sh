@@ -40,7 +40,7 @@ assert_fails() {
 assert_eq "anvil tag" "$(snapshot_extract_image_tag 'ghcr.io/foundry-rs/foundry:v1.5.1')" "v1.5.1"
 assert_eq "aggkit tag" "$(snapshot_extract_image_tag 'ghcr.io/agglayer/aggkit:0.11.1')" "0.11.1"
 assert_eq "agglayer tag (no v prefix)" "$(snapshot_extract_image_tag 'ghcr.io/agglayer/agglayer:0.6.2')" "0.6.2"
-assert_eq "haproxy tag (no registry host at all)" "$(snapshot_extract_image_tag 'haproxy:3.2-bookworm')" "3.2-bookworm"
+assert_eq "haproxy tag (no registry host at all)" "$(snapshot_extract_image_tag 'haproxy:3.2.31-alpine')" "3.2.31-alpine"
 assert_eq "dev-ui long non-semver tag" \
     "$(snapshot_extract_image_tag 'ghcr.io/agglayer/agglayer-dev-ui:feature-aggkit-backend-branch-9f3c2a1b7d0e-31574163188')" \
     "feature-aggkit-backend-branch-9f3c2a1b7d0e-31574163188"

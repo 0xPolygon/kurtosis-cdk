@@ -122,7 +122,7 @@ if [ "$FLAVOR" = "anvil-aggkit" ]; then
     done
 
     # Healthchecks have to run inside images that ship no shell (aggkit is
-    # distroless) and no HTTP client (foundry, agglayer and haproxy all lack
+    # distroless) and no HTTP client (foundry and agglayer both lack
     # curl/wget). A single statically linked busybox is COPYed in from this
     # pinned image and invoked explicitly as `/snapshot/busybox <applet>` --
     # busybox is not installed with applet symlinks, so `sh` alone cannot

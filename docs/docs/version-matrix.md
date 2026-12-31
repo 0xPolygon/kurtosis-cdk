@@ -194,7 +194,7 @@ Everything else: databases, observability, utility images and the status checker
 | bridge-hub-consumer | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | [2a71905](https://github.com/agglayer/agglayer-bridge-hub-api/commit/2a71905) | ✅ up to date |
 | erpc | [0.7.0](https://github.com/erpc/erpc/releases/tag/0.7.0) | [0.7.0](https://github.com/erpc/erpc/releases/tag/0.7.0) | ✅ up to date |
 | grafana | [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1) | [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1) | ✅ up to date |
-| haproxy | [3.2-bookworm](https://hub.docker.com/_/haproxy/tags?name=3.2-bookworm) | [3.2.3-bookworm](https://hub.docker.com/_/haproxy/tags?name=3.2.3-bookworm) | ✅ up to date — Debian bookworm images are frozen since 2025-08-12: newer 3.2 releases are trixie and alpine only. |
+| haproxy | [3.2.31-alpine](https://hub.docker.com/_/haproxy/tags?name=3.2.31-alpine) | [3.2.31-alpine](https://hub.docker.com/_/haproxy/tags?name=3.2.31-alpine) | ✅ up to date |
 | mitmproxy | [12.3.2](https://github.com/mitmproxy/mitmproxy/releases/tag/v12.3.2) | [12.3.2](https://github.com/mitmproxy/mitmproxy/releases/tag/v12.3.2) | ✅ up to date |
 | mongodb | [7.0.50](https://hub.docker.com/_/mongo/tags?name=7.0.50) | [7.0.50](https://hub.docker.com/_/mongo/tags?name=7.0.50) | ✅ up to date |
 | panoptichain | [8.3.2](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.2) | [8.3.2](https://github.com/0xPolygon/panoptichain/releases/tag/v8.3.2) | ✅ up to date |

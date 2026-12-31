@@ -27,6 +27,12 @@ class LineLatestTest(unittest.TestCase):
         tags = ["3.2.3-bookworm", "3.2-bookworm", "3.2.31-trixie", "3.2.31", "3.3.21-trixie"]
         self.assertEqual(Extractor._line_latest("3.2-bookworm", 2, tags), ("3.2.3-bookworm", "up to date"))
 
+    def test_exact_pin_with_a_variant_suffix(self):
+        tags = ["3.2.30-alpine", "3.2.31-alpine", "3.2-alpine", "3.2.32-trixie", "3.3.1-alpine"]
+        self.assertEqual(Extractor._line_latest("3.2.31-alpine", 2, tags), ("3.2.31-alpine", "up to date"))
+        self.assertEqual(Extractor._line_latest("3.2.31-alpine", 2, tags + ["3.2.32-alpine"]),
+                         ("3.2.32-alpine", "behind"))
+
     def test_prerelease_tag_is_not_a_release(self):
         tags = ["8.3.0-rc1", "8.3.0-beta2", "8.2.4", "8.2.4-jammy"]
         self.assertEqual(Extractor._line_latest("8.2.4", 1, tags), ("8.2.4", "up to date"))
@@ -97,15 +103,6 @@ class ExtraImageTest(unittest.TestCase):
         self.assertEqual((component.latest_version, component.status), ("17.13", "behind"))
         self.assertEqual(component.latest_version_source_url, "https://hub.docker.com/_/postgres/tags?name=17.13")
         self.assertEqual(component.version_source_url, "https://hub.docker.com/_/postgres/tags?name=17.12")
-
-    def test_note_is_shown_after_the_status_of_its_variant_only(self):
-        spec = {"name": "haproxy", "line": 2, "note": ("-bookworm", "frozen")}
-        with mock.patch.object(Extractor, "_get_docker_hub_tags", return_value=["3.2.3-bookworm", "3.2.31-trixie"]):
-            bookworm = self.extractor._extra_image("zkevm_bridge_proxy_image", "haproxy:3.2-bookworm", spec)
-            trixie = self.extractor._extra_image("zkevm_bridge_proxy_image", "haproxy:3.2-trixie", spec)
-        self.assertEqual((bookworm.latest_version, bookworm.status, bookworm.pin_reason),
-                         ("3.2.3-bookworm", "up to date", "frozen"))
-        self.assertIsNone(trixie.pin_reason)
 
     def test_source_links_the_commit_docker_makefile_builds(self):
         spec = {"name": "agglayer-dashboard", "source": "agglayer-dashboard"}
