@@ -44,6 +44,13 @@ inputs:
       Defaults to the shared github-wif provider when empty.
     required: false
     default: ""
+  free_disk_threshold_gb:
+    description: >-
+      Free space on / below which the first step deletes the runner's preinstalled toolchains
+      (Android, .NET, Haskell; about 24 GB). It also deletes them when df cannot be read. A standard
+      runner starts with about 86 GB free, so the default skips it there.
+    required: false
+    default: "60"
   gcp_service_account:
     description: >-
       Service account impersonated through the workload identity provider when pulling images from
@@ -54,6 +61,24 @@ inputs:
 runs:
   using: composite
   steps:
+    # Deleting the toolchains takes one to three minutes, so it only runs on a runner short of
+    # space, as in kurtosis-pos#930. It runs before the image cache is restored.
+    - name: Free up disk space
+      shell: bash
+      env:
+        THRESHOLD_GB: ${{ inputs.free_disk_threshold_gb }}
+      run: |
+        if [[ ! "${THRESHOLD_GB}" =~ ^[0-9]+$ ]]; then
+          echo "::error::free_disk_threshold_gb must be a whole number of GB, got '${THRESHOLD_GB}'"
+          exit 1
+        fi
+        df -h / || true
+        free_gb=$(df -BG --output=avail / | tr -dc '0-9') || true
+        if (( free_gb < THRESHOLD_GB )); then
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h / || true
+        fi
+
     # Install dependencies
     - name: Install kurtosis
       shell: bash
