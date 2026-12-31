@@ -464,6 +464,9 @@ jobs:
         with:
           docker_username: ${{ secrets.DOCKER_USERNAME }}
           docker_token: ${{ secrets.DOCKER_TOKEN }}
+          # This job's peak disk use is not measured yet, so always delete the toolchains, as the
+          # inline step did. Lower it once "Report disk usage" shows the peak.
+          free_disk_threshold_gb: "1000"
 
       # Network 1 is the FIRST run into the enclave: it deploys the L1, the agglayer stack, and
       # rollup-001. Networks 2/3 attach to this same L1 + agglayer (deploy_l1/deploy_agglayer: false).
