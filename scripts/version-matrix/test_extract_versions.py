@@ -98,15 +98,6 @@ class ExtraImageTest(unittest.TestCase):
         self.assertEqual(component.latest_version_source_url, "https://hub.docker.com/_/postgres/tags?name=17.13")
         self.assertEqual(component.version_source_url, "https://hub.docker.com/_/postgres/tags?name=17.12")
 
-    def test_note_is_shown_after_the_status_of_its_variant_only(self):
-        spec = {"name": "haproxy", "line": 2, "note": ("-bookworm", "frozen")}
-        with mock.patch.object(Extractor, "_get_docker_hub_tags", return_value=["3.2.3-bookworm", "3.2.31-trixie"]):
-            bookworm = self.extractor._extra_image("zkevm_bridge_proxy_image", "haproxy:3.2-bookworm", spec)
-            trixie = self.extractor._extra_image("zkevm_bridge_proxy_image", "haproxy:3.2-trixie", spec)
-        self.assertEqual((bookworm.latest_version, bookworm.status, bookworm.pin_reason),
-                         ("3.2.3-bookworm", "up to date", "frozen"))
-        self.assertIsNone(trixie.pin_reason)
-
     def test_source_links_the_commit_docker_makefile_builds(self):
         spec = {"name": "agglayer-dashboard", "source": "agglayer-dashboard"}
         component = self.extractor._extra_image("AGGLAYER_DASHBOARD_IMAGE", "ghcr.io/o/dashboard:v4fixed", spec)

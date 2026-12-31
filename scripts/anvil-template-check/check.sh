@@ -268,7 +268,7 @@ assert_contains "${haproxy_aggkit_out}" '^    use_backend backend_l2rpc-001 if u
 assert_contains "${haproxy_aggkit_out}" '^    use_backend backend_l2rpc-002 if url_l2rpc-002$' "/l2rpc-002 route"
 assert_not_contains "${haproxy_aggkit_out}" 'bridgehubapi' "bridge hub route without a bridge hub API"
 
-haproxy_image="haproxy:3.2-bookworm"
+haproxy_image="haproxy:3.2-alpine"
 if [ "${ANVIL_TEMPLATE_CHECK_SKIP_HAPROXY:-}" = "1" ]; then
   echo "SKIP: haproxy -c (ANVIL_TEMPLATE_CHECK_SKIP_HAPROXY=1)"
 elif ! command -v docker >/dev/null 2>&1; then

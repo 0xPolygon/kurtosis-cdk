@@ -175,7 +175,7 @@ DEFAULT_IMAGES = {
     "status_checker_image": "ghcr.io/0xpolygon/status-checker:v0.2.12",
     "test_runner_image": "ghcr.io/agglayer/e2e:fd85ae9",
     "cdk_data_availability_image": "ghcr.io/0xpolygon/cdk-data-availability:0.0.13",
-    "zkevm_bridge_proxy_image": "haproxy:3.2-bookworm",
+    "zkevm_bridge_proxy_image": "haproxy:3.2-alpine",
     "zkevm_bridge_service_image": "ghcr.io/0xpolygon/zkevm-bridge-service:v0.6.4-RC5",
     "zkevm_bridge_ui_image": "ghcr.io/0xpolygon/kurtosis-cdk-zkevm-bridge-ui:3f1a3a0",
     "zkevm_pool_manager_image": "ghcr.io/0xpolygon/zkevm-pool-manager:0.1.3",
