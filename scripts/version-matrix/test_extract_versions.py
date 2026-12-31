@@ -27,6 +27,12 @@ class LineLatestTest(unittest.TestCase):
         tags = ["3.2.3-bookworm", "3.2-bookworm", "3.2.31-trixie", "3.2.31", "3.3.21-trixie"]
         self.assertEqual(Extractor._line_latest("3.2-bookworm", 2, tags), ("3.2.3-bookworm", "up to date"))
 
+    def test_exact_pin_with_a_variant_suffix(self):
+        tags = ["3.2.30-alpine", "3.2.31-alpine", "3.2-alpine", "3.2.32-trixie", "3.3.1-alpine"]
+        self.assertEqual(Extractor._line_latest("3.2.31-alpine", 2, tags), ("3.2.31-alpine", "up to date"))
+        self.assertEqual(Extractor._line_latest("3.2.31-alpine", 2, tags + ["3.2.32-alpine"]),
+                         ("3.2.32-alpine", "behind"))
+
     def test_prerelease_tag_is_not_a_release(self):
         tags = ["8.3.0-rc1", "8.3.0-beta2", "8.2.4", "8.2.4-jammy"]
         self.assertEqual(Extractor._line_latest("8.2.4", 1, tags), ("8.2.4", "up to date"))
