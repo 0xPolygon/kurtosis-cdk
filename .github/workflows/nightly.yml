@@ -459,16 +459,6 @@ jobs:
           echo "NUM_CHAINS=${num_chains}" >> "$GITHUB_ENV"
           echo "Multi-L2 e2e: deploying ${num_chains} L2 networks into enclave ${ENCLAVE_NAME}"
 
-      # The other e2e jobs keep at least 57 GB free without this; this job's peak is not measured.
-      # Removes preinstalled toolchains (Android, .NET, Haskell) and GitHub's preloaded images, ~24 GB.
-      # Must run before the package images are pre-pulled.
-      - name: Free up disk space
-        run: |
-          df -h /
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
-          docker image prune --all --force > /dev/null
-          df -h /
-
       - name: Pre kurtosis run
         uses: ./.github/actions/kurtosis-pre-run
         with:
@@ -730,6 +720,13 @@ jobs:
           export AGGLAYER_KNOWN_POLL=30
 
           NUM_CHAINS="${NUM_CHAINS}" bats "${GITHUB_WORKSPACE}/.github/tests/multi-l2/agglayer-restart-resilience.bats"
+
+      # The devnets are still up here, so this is close to the job's peak disk use.
+      - name: Report disk usage
+        if: always()
+        run: |
+          df -h /
+          docker system df
 
       - name: Post kurtosis run
         if: always()
