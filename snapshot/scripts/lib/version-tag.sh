@@ -59,7 +59,7 @@ SNAPSHOT_MAX_VERSION_LEN=40
 # snapshot_extract_image_tag <image-ref>
 # Echo the bare tag portion of a docker image reference, e.g.
 #   ghcr.io/agglayer/aggkit:0.11.1       -> 0.11.1
-#   haproxy:3.2-bookworm                 -> 3.2-bookworm
+#   haproxy:3.2.31-alpine                -> 3.2.31-alpine
 # Fails (non-zero, stderr message, nothing echoed) if <image-ref> is empty,
 # has no explicit tag, or the only colon present belongs to a registry
 # "host:port" prefix rather than a tag separator (per the standard docker
