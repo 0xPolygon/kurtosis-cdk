@@ -74,6 +74,10 @@ _patch_keyless_deployer_gas_limit() {
 # hardcoded 10.5M override. The gas limit is not part of the create2 address.
 _patch_bridge_implementation_gas_limit() {
     deploy_script="$contracts_dir/deployment/v2/3_deployContracts.ts"
+    # SC v13 images already raise it to 60M, capped at the block gas limit.
+    if grep -q 'overrideGasLimit = blockGasLimit < 60000000n' "$deploy_script"; then
+        return
+    fi
     sed -i 's/const overrideGasLimit = 10500000n;/const overrideGasLimit = 60000000n;/' "$deploy_script"
     if ! grep -q 'const overrideGasLimit = 60000000n;' "$deploy_script"; then
         _echo_ts "Failed to patch the bridge implementation gas limit in $deploy_script"
@@ -1361,37 +1365,81 @@ create_predeployed_op_genesis() {
     ' "$input_dir"/create-genesis-sovereign-params.json > "$input_dir"/create-genesis-sovereign-params.json.tmp
     mv "$input_dir"/create-genesis-sovereign-params.json.tmp "$input_dir"/create-genesis-sovereign-params.json
 
-    # Required files to run the script
-    cp "$input_dir"/create-genesis-sovereign-params.json "$contracts_dir"/tools/createSovereignGenesis/create-genesis-sovereign-params.json
-    # 2025-04-03 it's not clear which of these should be used at this point
-    # cp /opt/contract-deploy/sovereign-genesis.json "$contracts_dir"/tools/createSovereignGenesis/genesis-base.json
-    cp "$contracts_dir"/deployment/v2/genesis.json "$contracts_dir"/tools/createSovereignGenesis/genesis-base.json
+    # Sovereign genesis. agglayer-contracts v13 (SC v13) creates it after the rollup with
+    # deployment/v2/5_createSovereignGenesis.ts, which runs tools/createSovereignGenesisAnvil on a local anvil node
+    # (real transactions, no zkevm-commonjs). Older contracts images run tools/createSovereignGenesis directly.
+    # Both paths write the same outputs: sovereign-predeployed-genesis.json (geth format) and
+    # create-sovereign-genesis-output.json (genesisSCNames).
+    if [[ -e "$contracts_dir"/deployment/v2/5_createSovereignGenesis.ts ]]; then
+        _echo_ts "Creating the sovereign genesis with deployment/v2/5_createSovereignGenesis.ts"
 
-    # Remove all existing output files if they exist
-    find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'genesis-rollupID*' -exec rm {} +
-    find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'output-rollupID*' -exec rm {} +
+        # 5_createSovereignGenesis.ts reads, from deployment/v2:
+        #   - create_genesis_parameters.json: the tool parameters (rollup values are overridden by the ones below)
+        #   - deploy_output.json: polygonRollupManagerAddress
+        #   - create_rollup_parameters.json: chainID
+        #   - create_rollup_output_*.json (exactly one): rollupID, gasTokenAddress
+        #   - genesis.json: genesis base
+        cp "$input_dir"/create-genesis-sovereign-params.json "$contracts_dir"/deployment/v2/create_genesis_parameters.json
 
-    # Run the script
-    npx hardhat run ./tools/createSovereignGenesis/create-sovereign-genesis.ts --network localhost
+        # 4_createRollup.ts leaves its create_rollup_output_*.json in deployment/v2. The createNewRollup tool (OP Succinct)
+        # does not: create_sovereign_rollup_predeployed saved its output as create_rollup_output.json, so use that one.
+        shopt -s nullglob
+        create_rollup_outputs=("$contracts_dir"/deployment/v2/create_rollup_output_*.json)
+        shopt -u nullglob
+        if [[ ${#create_rollup_outputs[@]} -eq 0 && -e "${output_dir}/create_rollup_output.json" ]]; then
+            cp "${output_dir}/create_rollup_output.json" "$contracts_dir"/deployment/v2/create_rollup_output_createNewRollup.json
+        fi
 
-    # Save the genesis file
-    genesis_file=$(find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'genesis-rollupID*' 2>/dev/null | head -n 1)
-    if [[ -f "$genesis_file" ]]; then
-        cp "$genesis_file" "${output_dir}/sovereign-predeployed-genesis.json"
+        rm -f "$contracts_dir"/deployment/v2/genesis_sovereign.json "$contracts_dir"/deployment/v2/create_genesis_output.json
+        npx hardhat run deployment/v2/5_createSovereignGenesis.ts --network localhost
+
+        # 5_createSovereignGenesis.ts takes the rollup from deployment/v2: check that it is the one of this chain
+        genesis_rollup_id=$(jq -r '.RollupManagerInfo.rollupData.rollupID' "$contracts_dir"/deployment/v2/create_genesis_output.json)
+        genesis_chain_id=$(jq -r '.chainID' "$contracts_dir"/deployment/v2/create_genesis_output.json)
+        if [[ "$genesis_rollup_id" != "$rollup_id" || "$genesis_chain_id" != "$chainID" ]]; then
+            _echo_ts "The sovereign genesis is for rollupID $genesis_rollup_id / chainID $genesis_chain_id, expected rollupID $rollup_id / chainID $chainID"
+            exit 1
+        fi
+
+        cp "$contracts_dir"/deployment/v2/genesis_sovereign.json "${output_dir}/sovereign-predeployed-genesis.json"
         echo "Predeployed Genesis file saved: ${output_dir}/sovereign-predeployed-genesis.json"
-    else
-        echo "No matching Genesis file found!"
-        exit 1
-    fi
-
-    # Save tool output file
-    output_file=$(find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'output-rollupID*' 2>/dev/null | head -n 1)
-    if [[ -f "$output_file" ]]; then
-        cp "$output_file" "${output_dir}/create-sovereign-genesis-output.json"
+        cp "$contracts_dir"/deployment/v2/create_genesis_output.json "${output_dir}/create-sovereign-genesis-output.json"
         echo "Output saved: ${output_dir}/create-sovereign-genesis-output.json"
     else
-        echo "No matching Output file found!"
-        exit 1
+        _echo_ts "Creating the sovereign genesis with tools/createSovereignGenesis"
+
+        # Required files to run the script
+        cp "$input_dir"/create-genesis-sovereign-params.json "$contracts_dir"/tools/createSovereignGenesis/create-genesis-sovereign-params.json
+        # 2025-04-03 it's not clear which of these should be used at this point
+        # cp /opt/contract-deploy/sovereign-genesis.json "$contracts_dir"/tools/createSovereignGenesis/genesis-base.json
+        cp "$contracts_dir"/deployment/v2/genesis.json "$contracts_dir"/tools/createSovereignGenesis/genesis-base.json
+
+        # Remove all existing output files if they exist
+        find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'genesis-rollupID*' -exec rm {} +
+        find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'output-rollupID*' -exec rm {} +
+
+        # Run the script
+        npx hardhat run ./tools/createSovereignGenesis/create-sovereign-genesis.ts --network localhost
+
+        # Save the genesis file
+        genesis_file=$(find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'genesis-rollupID*' 2>/dev/null | head -n 1)
+        if [[ -f "$genesis_file" ]]; then
+            cp "$genesis_file" "${output_dir}/sovereign-predeployed-genesis.json"
+            echo "Predeployed Genesis file saved: ${output_dir}/sovereign-predeployed-genesis.json"
+        else
+            echo "No matching Genesis file found!"
+            exit 1
+        fi
+
+        # Save tool output file
+        output_file=$(find "$contracts_dir"/tools/createSovereignGenesis/ -maxdepth 1 -type f -name 'output-rollupID*' 2>/dev/null | head -n 1)
+        if [[ -f "$output_file" ]]; then
+            cp "$output_file" "${output_dir}/create-sovereign-genesis-output.json"
+            echo "Output saved: ${output_dir}/create-sovereign-genesis-output.json"
+        else
+            echo "No matching Output file found!"
+            exit 1
+        fi
     fi
 
     # Copy aggoracle implementation and proxy address to combined.json
